@@ -1,18 +1,18 @@
-# OmniDesk v1.0.0 — Windows 7 兼容移植与多系统智能安装包
+# OmniLume v1.0.0 — Windows 7 兼容移植与多系统智能安装包
 
 > 非官方项目。本项目与 Lume Desktop、Lume Personal Preview 的作者及官方没有任何关系，不代表官方发布。
 > 本文件为发布说明草稿；当前附件仍是改名前的内部构建，公开发布前请先完成改名、换图标并重新打包。
 
 ## 出处与致谢
 
-OmniDesk 是一套综合多插件桌面美化套件，本版本主要基于以下项目整理和移植：
+OmniLume 是一套综合多插件桌面美化套件，本版本主要基于以下项目整理和移植：
 
 - **原版项目：Lume Desktop**（作者：HloongDev；仓库：<https://github.com/HloongDev/Lumedesktop>）
   - 源码快照：1.1.6，commit `a38f30bf86b495d70ab45ba488acd088090ac44e`
   - 功能：壁纸、Dock、灵动岛、桌面组件、任务栏美化、音乐等。
 - **主要借鉴的 Windows 10 社区修改版：Lume Personal Preview（Lume Desktop 社区修改版 V7，版本 1.1.5.7）**（作者：C666249；仓库：<https://github.com/C666249/Lume-Personal-Preview>）
   - 本项目在兼容实现和完整版运行文件上主要借鉴并沿用了该社区修改版的方案与文件。
-- **本项目：OmniDesk**（多插件整合与 Windows 7 兼容移植分支）
+- **本项目：OmniLume**（多插件整合与 Windows 7 兼容移植分支）
   - 在原版 1.1.6 源码基础上增加 Windows 7 SP1 x64 兼容层，并整合 Lume Personal Preview 1.1.5.7 的运行实现，形成 Win7 兼容精简版与 Win10/11 完整版统一安装包。
 
 ## 安装包信息
@@ -66,7 +66,7 @@ OmniDesk 是一套综合多插件桌面美化套件，本版本主要基于以�
 
 ## 发布前待处理（内部草稿提示，正式发布时删除本节）
 
-1. 将安装包、快捷方式、窗口标题、托盘图标中的 “Lume” 名称和原图标替换为 OmniDesk 自制名称与图标，并重新构建。
+1. 将安装包、快捷方式、窗口标题、托盘图标中的 “Lume” 名称和原图标替换为 OmniLume 自制名称与图标，并重新构建。
 2. 更新附件文件名与 SHA-256。
 3. 确认 Win10/11 完整版二进制与所提供源码的对应关系，或按 `PUBLISH-CHECKLIST.md` 调整发布范围。
 4. 上传附件到 GitHub Releases，不要在 Release 说明中加入“禁止商用”“禁止二次修改”等与 AGPL 冲突的限制。
