@@ -8,7 +8,7 @@
 > 本软件按“现状”提供，不提供任何明示或默示担保，使用产生的直接或间接损失由使用者自行承担。
 
 OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美化能力整合在一起，并提供 Windows 7 / 10 / 11 的多系统版本。
-**v2.0.0** 是基于官方 **Lume Desktop 1.1.7** 重新制作的多系统版本：Win10/11 使用官方 1.1.7 完整文件；Win7 使用同一份 1.1.7 源码做兼容适配；并回补了右上角音乐入口与内置音乐页面。
+**v1.1** 是基于官方 **Lume Desktop 1.1.7** 重新制作的多系统版本：Win10/11 使用官方 1.1.7 完整文件；Win7 使用同一份 1.1.7 源码做兼容适配；并回补了右上角音乐入口与内置音乐页面。
 
 ## 支持系统
 
@@ -17,16 +17,16 @@ OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美�
 - **Windows 11 64 位**：使用 `OmniLume-Win10-11完整版`；完整功能，真实液态玻璃需系统支持（官方要求 Windows 11 25H2+ 及个性化材质体验）。
 - 仅支持 64 位系统；Win7 未在真实 Windows 7 实机上完成全部功能验收，低配机器请自行测试。
 
-## v2.0.0 发布文件
+## v1.1 发布文件
 
-- `OmniLume-v2.0.0-Windows.zip`：统一压缩包，解压后为 `OmniLume-v2.0.0-Windows` 文件夹，内含：
+- `OmniLume-v1.1-Windows.zip`：统一压缩包，解压后为 `OmniLume-v1.1-Windows` 文件夹，内含：
   - `OmniLume-Win10-11完整版/`：Windows 10 / 11 可直接运行的完整目录（含音乐功能）
   - `OmniLume-Win7版/`：Windows 7 SP1 64 位兼容目录
   - `版本说明-请先读.txt`：版本说明与免责声明
 - `OmniLume-Setup-1.1.7.exe`：多系统自动识别安装包（Win7 / Win10 / Win11，自动展示对应系统功能须知）。
 - 所有文件放在 GitHub Releases，不提交到普通 Git 历史；`SHA256SUMS.txt` 随 Release 提供。
 
-### v2.0.0 主要变化
+### v1.1 主要变化
 
 - **基线升级**：从 Lume Desktop 1.1.6 切换到 **官方 Lume Desktop 1.1.7** 完整源码与官方 1.1.7 发布文件。
 - **恢复音乐功能**：官方 1.1.7 停用了内置 Folia 在线播放器；本构建回补了 1.1.6 音乐运行时 `music-runtime/`，使用 1.1.7 源码重新编译 `LumeMusicHost.exe`，并恢复右上角“音乐”按钮、音乐页面、本地音乐导入、在线音乐平台入口（QQ 音乐 / 网易云 / 酷狗 / 汽水）和桌面音乐组件。
@@ -38,7 +38,7 @@ OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美�
 | 路径 | 说明 |
 |---|---|
 | `src/` | 历史快照：Lume Desktop 1.1.6 源码（保留用于 v1.0.0 对照） |
-| `patches/omnilume-1.1.7-win7-music.patch` | v2.0.0 的 1.1.7 音乐回补 + Win7 兼容补丁（相对于上游 v1.1.7 源码） |
+| `patches/omnilume-1.1.7-win7-music.patch` | v1.1 的 1.1.7 音乐回补 + Win7 兼容补丁（相对于上游 v1.1.7 源码） |
 | `patches/win7-compat.patch` | v1.0.0 的 1.1.6 Win7 兼容补丁（历史保留） |
 | `installer/` | 当前/历史 Inno Setup 安装脚本、OmniLume 图标与品牌脚本 |
 | `release-assets/` | Release 附件与 `SHA256SUMS.txt`（大文件不进入 Git 历史） |
@@ -49,7 +49,7 @@ OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美�
 
 ## 源码与构建
 
-v2.0.0 对应上游源码：**Lume Desktop v1.1.7**（源码提交 `f1711d705f760070d8e2162026c8114359aaddac`）：
+v1.1 对应上游源码：**Lume Desktop v1.1.7**（源码提交 `f1711d705f760070d8e2162026c8114359aaddac`）：
 <https://github.com/HloongDev/Lumedesktop/tree/v1.1.7>
 
 1. 取得上游 v1.1.7 源码。
@@ -58,16 +58,16 @@ v2.0.0 对应上游源码：**Lume Desktop v1.1.7**（源码提交 `f1711d705f76
 4. Win7 版使用 MSVC + Windows SDK 10.0.26100 + CMake + Ninja 配置 `native-rebuild` 并编译 `LumeShell`、`LumeMusicHost`、`LumeLauncher`、`LumeIconHost` 等目标。
 5. 使用 `installer/apply-branding.ps1` 写入 OmniLume 图标与版本信息，再用 Inno Setup 编译 `installer/lume-multios-1.1.7.iss`。
 
-> 说明：仓库中的 `src/` 仍为 v1.0.0 对应的 1.1.6 快照；v2.0.0 的相对应源码 = 上游 v1.1.7 源码 + 上述补丁（补丁内容包含全部修改/新增源码文件）。
+> 说明：仓库中的 `src/` 仍为 v1.0.0 对应的 1.1.6 快照；v1.1 的相对应源码 = 上游 v1.1.7 源码 + 上述补丁（补丁内容包含全部修改/新增源码文件）。
 
 ## 出处与许可
 
 - **原版项目：Lume Desktop**（作者 HloongDev，<https://github.com/HloongDev/Lumedesktop>）
   - v1.0.0 使用源码快照：1.1.6，commit `a38f30bf86b495d70ab45ba488acd088090ac44e`
-  - v2.0.0 使用源码基线：1.1.7，tag `v1.1.7`，源码提交 `f1711d705f760070d8e2162026c8114359aaddac`
+  - v1.1 使用源码基线：1.1.7，tag `v1.1.7`，源码提交 `f1711d705f760070d8e2162026c8114359aaddac`
   - 官方 1.1.7 安装包校验 SHA-256：`7042f5e4d62e28837beb8357e4211d36e720e3e4dc7dcc032a14dfd94177e1fb`
 - **主要参考的社区修改版：Lume Personal Preview（Lume Desktop 社区修改版 V7，版本 1.1.5.7）**（作者 C666249，<https://github.com/C666249/Lume-Personal-Preview>）
-  - 本项目在 Win7 兼容移植与多插件整合方案上参考了 Lume Personal Preview；v2.0.0 的 Win7 兼容补丁已迁移到官方 1.1.7 源码树。
+  - 本项目在 Win7 兼容移植与多插件整合方案上参考了 Lume Personal Preview；v1.1 的 Win7 兼容补丁已迁移到官方 1.1.7 源码树。
 - 第三方组件许可见 `THIRD-PARTY.md` 与发布包内的 `licenses/`、`NOTICE`、`SOURCES` 文件。
 - 原项目按 AGPL-3.0 第 7 条保留商标条款：授权不包括使用 “Lume” 名称、标志和图标的权利。本项目使用自拟发布名称 **OmniLume** 与自绘图标；Lume 仅用于出处说明和上游兼容文件名。
 - 本仓库不附加“禁止商用”“禁止修改”等与 AGPL-3.0 冲突的限制。
