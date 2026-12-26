@@ -13,7 +13,7 @@
 - 发布者：`OmniLume`
 - 多系统安装包默认目录：`C:\Program Files\OmniLume`
 - Win7 独立安装包默认目录：`C:\Program Files\OmniLume-Win7`
-- 输出文件：`OmniLume-智能安装包.exe`、`OmniLume-Win7-安装包.exe`
+- 输出文件：`OmniLume-Setup.exe`、`OmniLume-Win7-Setup.exe`
 
 ## 构建步骤
 

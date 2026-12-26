@@ -1,7 +1,7 @@
 OmniLume 多系统智能安装包说明
 ==============================
 
-安装包：OmniLume-智能安装包.exe（约 180 MB）
+安装包：OmniLume-Setup.exe（约 180 MB）
 
 它会自动检测当前 Windows 版本，不需要手动选择：
 
@@ -26,5 +26,5 @@ OmniLume 多系统智能安装包说明
 - 安装完成会创建桌面快捷方式、开始菜单项和卸载程序；图标为 OmniLume 自制图标。
 - 不想安装时，也可以使用同版本的便携运行目录。
 - 测试用的隐藏参数：安装包支持 /FORCEOS=win7、/FORCEOS=win10、/FORCEOS=win11 强制指定分支，以及 /VERYSILENT 静默安装。
-- Win7 兼容版可单独使用 OmniLume-Win7-安装包.exe 安装，默认目录为 C:\Program Files\OmniLume-Win7。
+- Win7 兼容版可单独使用 OmniLume-Win7-Setup.exe 安装，默认目录为 C:\Program Files\OmniLume-Win7。
 - 程序数据仍保存在 %LOCALAPPDATA%\Lume（沿用上游目录名，以兼容已有配置）。

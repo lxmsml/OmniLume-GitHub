@@ -19,11 +19,11 @@ OmniLume 是一套综合多插件桌面美化套件，本版本基于以下上�
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
-| `OmniLume-智能安装包.exe` | 188,644,033 字节（约 179.90 MiB） | `896A852B6FD86082A200EFE5CA2E5F4A4DCB81B34A33A63AFF153CF4D00298D9` |
-| `OmniLume-Win7-安装包.exe` | 82,242,682 字节（约 78.43 MiB） | `438B0FA23670FF8267A783C22FB446C2608A1768BED2B53F0B3B7F9030BB42A6` |
+| `OmniLume-Setup.exe` | 188,644,033 字节（约 179.90 MiB） | `896A852B6FD86082A200EFE5CA2E5F4A4DCB81B34A33A63AFF153CF4D00298D9` |
+| `OmniLume-Win7-Setup.exe` | 82,242,682 字节（约 78.43 MiB） | `438B0FA23670FF8267A783C22FB446C2608A1768BED2B53F0B3B7F9030BB42A6` |
 
-- `OmniLume-智能安装包.exe`：Inno Setup 多系统智能安装包，自动检测系统版本，无需手动选择。
-- `OmniLume-Win7-安装包.exe`：Windows 7 兼容版独立安装包。
+- `OmniLume-Setup.exe`：Inno Setup 多系统智能安装包，自动检测系统版本，无需手动选择。
+- `OmniLume-Win7-Setup.exe`：Windows 7 兼容版独立安装包。
 - 安装程序图标与安装后程序/快捷方式图标均为 OmniLume 自制液态玻璃图标；程序内部仍保留上游兼容文件名（如 `LumeShell.exe`）。
 
 ## 支持系统与安装分支

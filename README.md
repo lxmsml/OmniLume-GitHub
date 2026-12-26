@@ -13,8 +13,8 @@ OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美�
 
 ## v1.0.0 发布文件
 
-- `OmniLume-智能安装包.exe`：多系统智能安装包，自动检测 Win7 / Win10 / Win11。
-- `OmniLume-Win7-安装包.exe`：Windows 7 兼容版独立安装包。
+- `OmniLume-Setup.exe`：多系统智能安装包，自动检测 Win7 / Win10 / Win11。
+- `OmniLume-Win7-Setup.exe`：Windows 7 兼容版独立安装包。
 - 上述文件放在 GitHub Releases，不提交到普通 Git 历史。
 
 安装程序图标、安装后的程序/快捷方式图标均已替换为 OmniLume 自制的蓝紫液态玻璃图标。为保证兼容性，程序内部仍使用上游文件名（如 `LumeShell.exe`）。

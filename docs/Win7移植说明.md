@@ -8,8 +8,8 @@
 - 本机构建目录：`E:\LumeWin7\build-win7`
 - Win7 运行目录：`E:\LumeWin7嫁接版\Lume-Win7版`
 - Win10/11 运行目录：`E:\LumeWin7嫁接版\Lume-Win10-11完整版`
-- 多系统安装包：`E:\LumeWin7嫁接版\OmniLume-智能安装包.exe`
-- Win7 独立安装包：`E:\LumeWin7嫁接版\OmniLume-Win7-安装包.exe`
+- 多系统安装包：`E:\LumeWin7嫁接版\OmniLume-Setup.exe`
+- Win7 独立安装包：`E:\LumeWin7嫁接版\OmniLume-Win7-Setup.exe`
 
 ## 1.1.6 文件统一情况
 
