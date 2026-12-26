@@ -11,12 +11,12 @@ out/
 .env
 .env.local
 
-# 大体积二进制走 GitHub Releases，不进普通 Git
-release-assets/*.exe
-release-assets/*.msi
-release-assets/*.zip
-release-assets/*.7z
-release-assets/*.rar
+# 大体积二进制按版本放在 release-assets/vX.Y.Z/ 下，走 GitHub Releases，不进普通 Git
+release-assets/**/*.exe
+release-assets/**/*.msi
+release-assets/**/*.zip
+release-assets/**/*.7z
+release-assets/**/*.rar
 
 # 系统与编辑器文件
 Thumbs.db
