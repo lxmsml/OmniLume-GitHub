@@ -1,0 +1,20 @@
+# 公开发布前检查清单
+
+当前状态：本地 Git 仓库已建立，可以离线提交；尚未登录 GitHub，尚未公开发布。
+
+## 必须先完成
+
+- [ ] **改名、换图标**：AGPL-3.0 第 7 条保留商标条款，公开分发修改版不能继续使用 “Lume” 名称、标志、图标。需要修改源码产品名字符串、安装程序/快捷方式/窗口标题、托盘图标，并替换安装脚本的 `SetupIconFile`。
+- [ ] **重新编译安装包**：当前 `release-assets/Lume-智能安装包.exe` 仍是改名前的版本，不能直接作为最终 Release 资产。
+- [ ] **核对 Win10/11 完整版里的 1.1.5 二进制**：`LumeMusicHost.exe`、`LumeLauncher.exe`、`music-runtime/` 来自本机已安装的 1.1.5，不是 1.1.6 源码重新构建。公开前应改用 1.1.6 源码构建，或一并提供对应版本源码；更保守的做法是只发布 Win7 兼容版 + 源码。
+- [ ] **保留全部许可文件**：`LICENSE`、`THIRD-PARTY.md`、`src/licenses/`、`LumeGlass.NOTICE`、`LumeMinimize.NOTICE.md`、`LumeMinimize.SOURCES.md`、`WidgetUI-LICENSE.txt`、`WidgetUI-SOURCES.md`、`WebView2-*`、`taskbar-runtime` 下的许可文件等，打包和 Release 资产都不能删。
+- [ ] **README 不加额外限制**：不要写“禁止商用”“禁止二次修改”等 AGPL 不允许的限制；可以保留署名、许可证、不得冒充官方、不得使用原商标等说明。
+
+## 发布操作
+
+1. 完成改名和换图标后，重新构建安装包并更新 `release-assets/` 下的安装包与 `SHA256SUMS.txt`。
+2. 在 GitHub Desktop 登录 GitHub 账号（当前网络注册页被 DataDome 403 拦截，需换网络或手机端注册）。
+3. 在 GitHub Desktop 中用 “Publish repository” 把本仓库推送到 GitHub；仓库名不要带 “Lume”。
+4. 在 GitHub 网页端或 GitHub Desktop 中创建 Release（建议标签 `v1.0.0`）。
+5. 把 `release-assets/` 下的安装包作为 Release 附件上传（GitHub Release 单附件上限 2 GB，不要 `git add` 进普通仓库）。
+6. Release 说明中写明：支持系统、Win7 限制、需要 WebView2 109、非官方声明、SHA-256 校验值。
