@@ -17,4 +17,4 @@
 3. 在 GitHub Desktop 中用 “Publish repository” 把本仓库推送到 GitHub；仓库名使用 `OmniDesk`，不要带 “Lume”。
 4. 在 GitHub 网页端或 GitHub Desktop 中创建 Release（建议标签 `v1.0.0`）。
 5. 把对应版本 `release-assets/vX.Y.Z/` 下的安装包作为 Release 附件上传（GitHub Release 单附件上限 2 GB，不要 `git add` 进普通仓库）。
-6. Release 说明中写明：支持系统、Win7 限制、需要 WebView2 109、非官方声明、SHA-256 校验值。
+6. Release 说明可基于 `RELEASE_NOTES.md`，写明：原版 Lume Desktop 与主要借鉴的 Lume Personal Preview 出处、支持系统、Win7 限制、需要 WebView2 109、非官方声明和 SHA-256 校验值。

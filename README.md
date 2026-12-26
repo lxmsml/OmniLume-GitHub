@@ -42,11 +42,13 @@ OmniDesk 是一套综合多插件桌面美化套件，目标是把壁纸、Dock�
 | `release-assets/` | 待上传到 GitHub Releases 的安装包（大文件不进入 Git） |
 | `LICENSE` / `THIRD-PARTY.md` | AGPL-3.0 许可证与第三方组件清单 |
 | `SOURCE-REVISION.txt` | 上游 1.1.6 源码版本与提交号 |
+| `RELEASE_NOTES.md` | GitHub Release 说明草稿（含原版与社区修改版出处） |
 | `PUBLISH-CHECKLIST.md` | 公开发布前仍需处理的事项 |
 
-## 上游与许可证
+## 出处与许可证
 
-- 上游项目：<https://github.com/HloongDev/Lumedesktop>
+- 原版项目：**Lume Desktop**（作者 HloongDev，<https://github.com/HloongDev/Lumedesktop>）
+- 主要参考的 Windows 10 社区修改版：**Lume Personal Preview**（Lume Desktop 社区修改版 V7，版本 1.1.5.7，作者 C666249，<https://github.com/C666249/Lume-Personal-Preview>）
 - 上游源码版本：见 `SOURCE-REVISION.txt`（commit `a38f30bf86b495d70ab45ba488acd088090ac44e`）
 - 本项目修改后的代码按 GNU AGPL-3.0 发布，完整许可见 `LICENSE`。
 - 第三方组件许可见 `THIRD-PARTY.md`、`src/licenses/`、各 `NOTICE` / `SOURCES` 文件。
