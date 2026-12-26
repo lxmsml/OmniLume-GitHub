@@ -1,6 +1,18 @@
-﻿版本：1.1.6
+﻿当前发布版本：OmniLume v2.0.0（客户端版本 1.1.7）
+
 上游项目：Lume Desktop（https://github.com/HloongDev/Lumedesktop）
-源码提交：a38f30bf86b495d70ab45ba488acd088090ac44e
-源码导出时间：2026-12-05 17:14:20 +08:00
-Win10/11 官方发布文件：https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe
-Win7 兼容改造：patches/win7-compat.patch
+上游版本：1.1.7（tag v1.1.7）
+源码提交：f1711d705f760070d8e2162026c8114359aaddac
+上游源码树：https://github.com/HloongDev/Lumedesktop/tree/v1.1.7
+Win10/11 官方发布文件：https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.7/LumeSetup-1.1.7.exe
+官方安装包 SHA-256：7042f5e4d62e28837beb8357e4211d36e720e3e4dc7dcc032a14dfd94177e1fb
+
+v2.0.0 相对上游 v1.1.7 的全部源码修改/新增（音乐功能回补 + Win7 兼容适配）：
+patches/omnilume-1.1.7-win7-music.patch
+应用方式：在上游 v1.1.7 源码根目录执行 git apply patches/omnilume-1.1.7-win7-music.patch
+
+历史版本 v1.0.0：
+  客户端版本：1.1.6
+  源码提交：a38f30bf86b495d70ab45ba488acd088090ac44e
+  Win7 兼容改造：patches/win7-compat.patch
+  仓库 src/ 仍保留 1.1.6 源码快照用于历史对照。
