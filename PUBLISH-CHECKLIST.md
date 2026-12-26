@@ -14,7 +14,7 @@
 
 1. 完成改名和换图标后，重新构建安装包，按版本放进 `release-assets/vX.Y.Z/` 并更新 `SHA256SUMS.txt`。
 2. 在 GitHub Desktop 登录 GitHub 账号（当前网络注册页被 DataDome 403 拦截，需换网络或手机端注册）。
-3. 在 GitHub Desktop 中用 “Publish repository” 把本仓库推送到 GitHub；仓库名不要带 “Lume”。
+3. 在 GitHub Desktop 中用 “Publish repository” 把本仓库推送到 GitHub；仓库名使用 `OmniDesk`，不要带 “Lume”。
 4. 在 GitHub 网页端或 GitHub Desktop 中创建 Release（建议标签 `v1.0.0`）。
 5. 把对应版本 `release-assets/vX.Y.Z/` 下的安装包作为 Release 附件上传（GitHub Release 单附件上限 2 GB，不要 `git add` 进普通仓库）。
 6. Release 说明中写明：支持系统、Win7 限制、需要 WebView2 109、非官方声明、SHA-256 校验值。
