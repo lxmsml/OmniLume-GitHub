@@ -1,4 +1,4 @@
-# OmniLume v2.0.0 — Lume Desktop 1.1.7 多系统版（Win7 / Win10 / Win11）
+# OmniLume v1.1 — Lume Desktop 1.1.7 多系统版（Win7 / Win10 / Win11）
 
 > **非官方项目与免责声明**
 > 本项目是基于 Lume Desktop 的非官方第三方衍生构建，与 Lume Desktop 原作者及官方没有任何隶属、授权或合作关系，不代表官方发布。
@@ -9,11 +9,11 @@
 ## 出处与致谢
 
 - **原版项目：Lume Desktop**（作者：HloongDev；仓库：<https://github.com/HloongDev/Lumedesktop>）
-  - v2.0.0 基线：**Lume Desktop 1.1.7**，tag `v1.1.7`，源码提交 `f1711d705f760070d8e2162026c8114359aaddac`
+  - v1.1 基线：**Lume Desktop 1.1.7**，tag `v1.1.7`，源码提交 `f1711d705f760070d8e2162026c8114359aaddac`
   - 官方 1.1.7 安装包校验 SHA-256：`7042f5e4d62e28837beb8357e4211d36e720e3e4dc7dcc032a14dfd94177e1fb`
 - **主要参考的社区修改版：Lume Personal Preview**（作者：C666249；仓库：<https://github.com/C666249/Lume-Personal-Preview>）
-  - 本项目在 Windows 7 兼容移植与多插件整合方案上参考了该社区修改版；v2.0.0 的 Win7 兼容改动已迁移到官方 1.1.7 源码树。
-- **本项目：OmniLume v2.0.0**
+  - 本项目在 Windows 7 兼容移植与多插件整合方案上参考了该社区修改版；v1.1 的 Win7 兼容改动已迁移到官方 1.1.7 源码树。
+- **本项目：OmniLume v1.1**
   - 以官方 Lume Desktop 1.1.7 完整源码为基线，增加 Windows 7 兼容适配、恢复音乐功能、品牌图标替换与多系统打包。
   - 相对上游 1.1.7 的全部修改/新增源码见仓库补丁：`patches/omnilume-1.1.7-win7-music.patch`（作用于上游 `v1.1.7` 源码树）。
 
@@ -21,10 +21,10 @@
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
-| `OmniLume-v2.0.0-Windows.zip` | 290,019,966 字节（约 276.58 MiB） | `3074CD05DD48049F8722929712BF6D893C35B75DC6261C8B50EBB49756366311` |
+| `OmniLume-v1.1-Windows.zip` | 289,962,600 字节（约 276.53 MiB） | `B0C035F3E0CB6A1124EDE8CA748BD0162F01767C0DC1C611064BBC60C328C9C2` |
 | `OmniLume-Setup-1.1.7.exe` | 202,465,024 字节（约 193.09 MiB） | `F165DFE5D0F0F48A043560D855A0A6F9F3BC102686D32CD88C017D9816CBABBB` |
 
-- `OmniLume-v2.0.0-Windows.zip`：统一压缩包，解压后得到 `OmniLume-v2.0.0-Windows` 文件夹，内含：
+- `OmniLume-v1.1-Windows.zip`：统一压缩包，解压后得到 `OmniLume-v1.1-Windows` 文件夹，内含：
   - `OmniLume-Win10-11完整版/`：Windows 10 / 11 64 位直接运行目录（含音乐功能）
   - `OmniLume-Win7版/`：Windows 7 SP1 64 位兼容运行目录
   - `版本说明-请先读.txt`：版本说明与免责声明
@@ -32,7 +32,7 @@
 - `OmniLume-Setup-1.1.7.exe`：Inno Setup 多系统自动识别安装包（Win7 / Win10 / Win11，自动展示对应系统功能须知），支持 `/FORCEOS=win7|win10|win11` 与 `/VERYSILENT` 测试参数。
 - `SHA256SUMS.txt`：上述附件的 SHA-256 校验值。
 
-## v2.0.0 主要变化
+## v1.1 主要变化
 
 1. **完整切换到官方 Lume Desktop 1.1.7**
    - 官方 1.1.7 安装包（v1.1.7）解包、校验通过后作为 Win10/11 完整版底包；
@@ -67,3 +67,4 @@
 - 安装包支持测试参数：`/FORCEOS=win7`、`/FORCEOS=win10`、`/FORCEOS=win11` 强制指定分支，以及 `/VERYSILENT` 静默安装。
 - 本压缩包内所有程序均未做数字签名；首次运行若被 SmartScreen 提示，请核对 SHA-256 后自行决定是否运行。
 - 本仓库不附加“禁止商用”“禁止修改”等与 AGPL-3.0 冲突的限制；若原版作者认为本项目名称、说明或分发方式不妥，请通过仓库 Issue 联系，我们会及时调整或停止分发。
+
