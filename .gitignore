@@ -1,5 +1,6 @@
 # 构建输出与临时文件
 build/
+build-artifacts/
 out/
 .cache/
 .vs/

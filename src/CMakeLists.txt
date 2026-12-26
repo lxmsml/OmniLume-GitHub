@@ -14,11 +14,6 @@ include(CTest)
 include(cmake/NativeWarnings.cmake)
 include(cmake/WebView2Sdk.cmake)
 
-# Lume Windows 7 compatibility target: force-include runtime DPI/package shims.
-add_compile_definitions(LUME_TARGET_WIN7=1)
-add_compile_options("/FI${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/lume_win7_compat.h")
-
-
 include(cmake/LayerCore.cmake)
 include(cmake/LayerPlatform.cmake)
 include(cmake/LayerSessions.cmake)

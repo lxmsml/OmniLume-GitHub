@@ -49,7 +49,7 @@ add_library(lume-music-accounts STATIC
 )
 target_include_directories(lume-music-accounts PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(lume-music-accounts PUBLIC cxx_std_17)
-target_compile_definitions(lume-music-accounts PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-music-accounts PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-music-accounts PRIVATE winhttp bcrypt crypt32 ws2_32 shell32 lume-music-host-client)
 lume_enable_native_warnings(lume-music-accounts)
 
@@ -74,19 +74,19 @@ add_library(lume-performance-session STATIC apps/shell/performance_session.cpp)
 
 add_library(lume-pomodoro-session STATIC apps/shell/pomodoro_session.cpp)
 target_include_directories(lume-pomodoro-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-pomodoro-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-pomodoro-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-pomodoro-session PUBLIC lume-pomodoro-view lume-platform-windows)
 lume_enable_native_warnings(lume-pomodoro-session)
 
 add_library(lume-moments-session STATIC apps/shell/moments_session.cpp)
 target_include_directories(lume-moments-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-moments-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-moments-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-moments-session PUBLIC lume-moments-player lume-platform-windows PRIVATE shell32 ole32)
 lume_enable_native_warnings(lume-moments-session)
 
 add_library(lume-countdown-session STATIC apps/shell/countdown_session.cpp)
 target_include_directories(lume-countdown-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-countdown-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-countdown-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-countdown-session PUBLIC lume-countdown-view lume-platform-windows)
 lume_enable_native_warnings(lume-countdown-session)
 
@@ -94,11 +94,11 @@ add_library(lume-weather-session STATIC apps/shell/weather_session.cpp platform/
 
 add_library(lume-organizer-session STATIC apps/shell/organizer_session.cpp platform/windows/organizer/desktop_organizer_source.cpp)
 target_include_directories(lume-organizer-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-organizer-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-organizer-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-organizer-session PUBLIC lume-organizer-view lume-widget-window lume-platform-windows PRIVATE shell32 ole32 uuid)
 lume_enable_native_warnings(lume-organizer-session)
 target_include_directories(lume-weather-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-weather-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-weather-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-weather-session PUBLIC lume-weather-view lume-weather-runtime lume-widget-window lume-platform-windows PRIVATE comctl32 shell32 advapi32)
 lume_enable_native_warnings(lume-weather-session)
 
@@ -106,23 +106,23 @@ add_library(lume-notes-session STATIC apps/shell/notes_session.cpp platform/wind
   platform/windows/notes/notes_page_window.cpp)
 target_include_directories(lume-notes-session SYSTEM PRIVATE "${LUME_WEBVIEW2_PACKAGE}/build/native/include")
 target_include_directories(lume-notes-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-notes-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-notes-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-notes-session PUBLIC lume-widget-window lume-platform-windows PRIVATE lume-widget-material lume-window-surface dwmapi shell32 ole32)
 lume_enable_native_warnings(lume-notes-session)
 
 add_library(lume-spectrum-session STATIC apps/shell/spectrum_session.cpp)
 target_include_directories(lume-spectrum-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-spectrum-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-spectrum-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-spectrum-session PUBLIC lume-spectrum-view lume-spectrum-runtime lume-widget-window lume-platform-windows PRIVATE gdiplus)
 lume_enable_native_warnings(lume-spectrum-session)
 
 add_library(lume-almanac-session STATIC apps/shell/almanac_session.cpp)
 target_include_directories(lume-almanac-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-almanac-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-almanac-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-almanac-session PUBLIC lume-almanac-view lume-platform-windows)
 lume_enable_native_warnings(lume-almanac-session)
 target_include_directories(lume-performance-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-performance-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-performance-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-performance-session PUBLIC lume-performance-view lume-platform-windows)
 lume_enable_native_warnings(lume-performance-session)
 
@@ -134,7 +134,7 @@ lume_enable_native_warnings(lume-calendar-session)
 
 add_library(lume-taskbar-session STATIC apps/shell/taskbar_session.cpp)
 target_include_directories(lume-taskbar-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-taskbar-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-taskbar-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-taskbar-session PUBLIC lume-taskbar-windows)
 lume_enable_native_warnings(lume-taskbar-session)
 
@@ -160,7 +160,7 @@ lume_enable_native_warnings(lume-material-permission-session)
 
 add_library(lume-today-todo-session STATIC apps/shell/today_todo_session.cpp platform/windows/today_todo/today_todo_view.cpp)
 target_include_directories(lume-today-todo-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-today-todo-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-today-todo-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-today-todo-session PUBLIC lume-native-calendar lume-widget-window lume-platform-windows)
 lume_enable_native_warnings(lume-today-todo-session)
 
@@ -181,14 +181,14 @@ add_library(lume-wallpaper-diagnostics STATIC
   apps/shell/wallpaper_resource_monitor.cpp apps/shell/wallpaper_resource_history.cpp
   platform/windows/wallpaper_resource_sampler.cpp)
 target_include_directories(lume-wallpaper-diagnostics PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-wallpaper-diagnostics PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-wallpaper-diagnostics PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-wallpaper-diagnostics PRIVATE pdh psapi)
 lume_enable_native_warnings(lume-wallpaper-diagnostics)
 
 add_library(lume-diagnostic-report STATIC
   apps/shell/diagnostic_report.cpp apps/shell/self_check.cpp apps/shell/resource_snapshot.cpp)
 target_include_directories(lume-diagnostic-report PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-diagnostic-report PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-diagnostic-report PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-diagnostic-report PRIVATE lume-taskbar-windows lume-platform-windows lume-wallpaper-diagnostics
   psapi dxgi d3d11 bcrypt shcore wevtapi version shell32 ole32)
 lume_enable_native_warnings(lume-diagnostic-report)
@@ -207,7 +207,7 @@ lume_enable_native_warnings(lume-island-media-adapter)
 
 add_library(lume-wallpaper-session STATIC apps/shell/wallpaper_session.cpp platform/windows/wallpaper/download.cpp)
 target_include_directories(lume-wallpaper-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-wallpaper-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-wallpaper-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-wallpaper-session PUBLIC lume-platform-windows lume-wallpaper-diagnostics PRIVATE ole32 shell32 wtsapi32 dwmapi winhttp bcrypt crypt32)
 lume_enable_native_warnings(lume-wallpaper-session)
 target_include_directories(lume-desktop-application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

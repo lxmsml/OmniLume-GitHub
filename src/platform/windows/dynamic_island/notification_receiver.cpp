@@ -1,4 +1,4 @@
-﻿#include "platform/windows/dynamic_island/notification_receiver.h"
+#include "platform/windows/dynamic_island/notification_receiver.h"
 #include "platform/windows/diagnostics/runtime_log.h"
 #include <windows.h>
 #include <appmodel.h>
@@ -296,7 +296,7 @@ struct IslandNotificationReceiver::Impl : std::enable_shared_from_this<Impl> {
         }
         return operation.Status() == winrt::Windows::Foundation::AsyncStatus::Completed;
     }
-    static ReceivedIslandNotification Notice(winrt::Windows::UI::Notifications::UserNotification const& notification, std::uint32_t id, std::int64_t created, bool preview) {
+    static ReceivedIslandNotification Notice(UserNotification const& notification, std::uint32_t id, std::int64_t created, bool preview) {
         ReceivedIslandNotification notice{"qq", "qq:" + std::to_string(id) + ":" + std::to_string(created), {}, {}};
         if (preview) {
           try {

@@ -1,0 +1,2210 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 9e78360..7b69544 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -14,6 +14,11 @@ include(CTest)
+ include(cmake/NativeWarnings.cmake)
+ include(cmake/WebView2Sdk.cmake)
+ 
++# Lume Windows 7 compatibility target: force-include runtime DPI/package shims.
++add_compile_definitions(LUME_TARGET_WIN7=1)
++add_compile_options("/FI${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/lume_win7_compat.h")
++
++
+ include(cmake/LayerCore.cmake)
+ include(cmake/LayerPlatform.cmake)
+ include(cmake/LayerSessions.cmake)
+diff --git a/src/cmake/Account.cmake b/src/cmake/Account.cmake
+index 63037c3..3c1f70d 100644
+--- a/src/cmake/Account.cmake
++++ b/src/cmake/Account.cmake
+@@ -15,7 +15,7 @@ add_library(lume-account-session STATIC
+ )
+ target_include_directories(lume-account-session PUBLIC "${_lume_account_root}")
+ target_compile_features(lume-account-session PUBLIC cxx_std_17)
+-target_compile_definitions(lume-account-session PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-account-session PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-account-session PRIVATE bcrypt crypt32 winhttp windowscodecs ole32 shell32 uuid user32 advapi32)
+ if(MSVC)
+   target_compile_options(lume-account-session PRIVATE /W4 /WX)
+diff --git a/src/cmake/ApplicationSettings.cmake b/src/cmake/ApplicationSettings.cmake
+index 092fc82..4a8a56a 100644
+--- a/src/cmake/ApplicationSettings.cmake
++++ b/src/cmake/ApplicationSettings.cmake
+@@ -16,7 +16,7 @@ add_library(lume-application-settings-session STATIC
+ target_include_directories(lume-application-settings-session PUBLIC "${_application_settings_root}")
+ target_compile_features(lume-application-settings-session PUBLIC cxx_std_17)
+ target_compile_definitions(lume-application-settings-session PRIVATE
+-  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-application-settings-session PRIVATE Threads::Threads winhttp advapi32 user32 bcrypt shell32 ole32 oleaut32 taskschd)
+ if(COMMAND lume_enable_native_warnings)
+   lume_enable_native_warnings(lume-application-settings-session)
+diff --git a/src/cmake/Dock.cmake b/src/cmake/Dock.cmake
+index 4705622..578f161 100644
+--- a/src/cmake/Dock.cmake
++++ b/src/cmake/Dock.cmake
+@@ -4,13 +4,13 @@ add_library(lume-dock-runtime STATIC
+   platform/windows/dock/dock_window.cpp
+   platform/windows/dock/launchpad_window.cpp)
+ target_include_directories(lume-dock-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-dock-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-runtime PUBLIC lume-core lume-widget-ui lume-widget-material lume-organizer-view
+   PRIVATE user32 gdi32 shell32 ole32 oleaut32 uuid dwmapi version comctl32 shcore)
+ lume_enable_native_warnings(lume-dock-runtime)
+ add_library(lume-dock-session STATIC apps/shell/dock_session.cpp)
+ target_include_directories(lume-dock-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-dock-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-session PUBLIC lume-dock-runtime lume-platform-windows PRIVATE lume-minimize-animation-runtime gdiplus shell32 ole32 uuid iphlpapi imm32)
+ lume_enable_native_warnings(lume-dock-session)
+ 
+@@ -20,7 +20,7 @@ add_library(lume-control-center STATIC
+   platform/windows/control_center/system_controls.cpp
+   platform/windows/control_center/network_controls.cpp)
+ target_include_directories(lume-control-center PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-control-center PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-control-center PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-control-center PRIVATE lume-core lume-window-surface lume-widget-ui lume-widget-material lume-native-calendar
+   lume-platform-windows user32 ole32 oleaut32 shell32 dwmapi wlanapi dxva2 wbemuuid iphlpapi runtimeobject uuid)
+ lume_enable_native_warnings(lume-control-center)
+diff --git a/src/cmake/DynamicIsland.cmake b/src/cmake/DynamicIsland.cmake
+index bda3cce..76ca5a6 100644
+--- a/src/cmake/DynamicIsland.cmake
++++ b/src/cmake/DynamicIsland.cmake
+@@ -17,6 +17,6 @@ target_sources(lume-dynamic-island INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/platfo
+ target_include_directories(lume-dynamic-island PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_include_directories(lume-dynamic-island PRIVATE ${CMAKE_BINARY_DIR})
+ add_dependencies(lume-dynamic-island lume-material-dll)
+-target_compile_definitions(lume-dynamic-island PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dynamic-island PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dynamic-island PUBLIC lume-core lume-platform-windows lume-widget-ui lume-widget-material lume-native-calendar lume-performance-runtime lume-performance-view lume-organizer-view PRIVATE user32 gdi32 gdiplus windowscodecs crypt32 runtimeobject shell32 dwmapi ole32 oleaut32 uiautomationcore d3d11 winmm)
+ lume_enable_native_warnings(lume-dynamic-island)
+diff --git a/src/cmake/LayerApps.cmake b/src/cmake/LayerApps.cmake
+index e9367ea..d1d710a 100644
+--- a/src/cmake/LayerApps.cmake
++++ b/src/cmake/LayerApps.cmake
+@@ -78,7 +78,7 @@ add_dependencies(LumeShell lume-material-dll)
+ 
+ add_executable(LumeIconHost WIN32 platform/windows/organizer/organizer_icon_host.cpp)
+ target_include_directories(LumeIconHost PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(LumeIconHost PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(LumeIconHost PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(LumeIconHost PRIVATE shell32 windowscodecs ole32 uuid)
+ if(MINGW)
+   target_link_options(LumeIconHost PRIVATE -static -municode)
+diff --git a/src/cmake/LayerCore.cmake b/src/cmake/LayerCore.cmake
+index 43381e9..8303840 100644
+--- a/src/cmake/LayerCore.cmake
++++ b/src/cmake/LayerCore.cmake
+@@ -2,7 +2,14 @@
+ # Statements keep their original relative order; a library sits in the highest
+ # layer any of its sources belong to.
+ 
++# Link-time shims for Win8+/WinRT imports (compiled without the force-included
++# compatibility header so the shim can define the imported symbol names).
++add_library(lume-win7-link-shims OBJECT platform/windows/lume_win7_link_shims.cpp)
++target_compile_definitions(lume-win7-link-shims PRIVATE LUME_WIN7_COMPAT_H=1)
++
+ add_library(lume-core STATIC
++  platform/windows/lume_win7_compat.cpp
++  $<TARGET_OBJECTS:lume-win7-link-shims>
+   core/diagnostics/diagnostics.cpp
+   core/radial/radial_menu.cpp
+   core/dock/dock_model.cpp
+diff --git a/src/cmake/LayerPlatform.cmake b/src/cmake/LayerPlatform.cmake
+index bffc419..6fa4f22 100644
+--- a/src/cmake/LayerPlatform.cmake
++++ b/src/cmake/LayerPlatform.cmake
+@@ -17,7 +17,7 @@ add_library(lume-platform-windows STATIC
+ )
+ target_include_directories(lume-platform-windows PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_compile_features(lume-platform-windows PUBLIC cxx_std_17)
+-target_compile_definitions(lume-platform-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-platform-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-platform-windows PRIVATE lume-core lume-widget-ui user32 gdi32 d3d11 dxgi dcomp uuid ws2_32 bcrypt dwmapi windowscodecs ole32 advapi32 dbghelp)
+ lume_enable_native_warnings(lume-platform-windows)
+ 
+@@ -35,7 +35,7 @@ add_library(lume-desktop-icons-windows STATIC
+   platform/windows/desktop_icons/desktop_icons_runtime.cpp
+ )
+ target_include_directories(lume-desktop-icons-windows PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-desktop-icons-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-icons-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-icons-windows PUBLIC lume-core PRIVATE user32 shell32 oleacc oleaut32 ole32 uuid)
+ lume_enable_native_warnings(lume-desktop-icons-windows)
+ 
+@@ -60,7 +60,7 @@ lume_enable_native_warnings(lume-music-local)
+ add_library(lume-installer-shutdown STATIC platform/windows/installer_shutdown.cpp)
+ target_include_directories(lume-installer-shutdown PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_compile_features(lume-installer-shutdown PUBLIC cxx_std_17)
+-target_compile_definitions(lume-installer-shutdown PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-installer-shutdown PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-installer-shutdown PRIVATE user32)
+ lume_enable_native_warnings(lume-installer-shutdown)
+ 
+@@ -71,7 +71,7 @@ add_library(lume-weather-runtime STATIC
+   platform/windows/weather/weather_timezone.cpp
+ )
+ target_include_directories(lume-weather-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-weather-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-weather-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-weather-runtime PUBLIC lume-core PRIVATE winhttp runtimeobject)
+ lume_enable_native_warnings(lume-weather-runtime)
+ 
+@@ -80,13 +80,13 @@ add_library(lume-performance-runtime STATIC
+   platform/windows/performance/performance_monitor.cpp
+ )
+ target_include_directories(lume-performance-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-performance-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-performance-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-performance-runtime PUBLIC lume-core PRIVATE pdh iphlpapi)
+ lume_enable_native_warnings(lume-performance-runtime)
+ 
+ add_library(lume-spectrum-runtime STATIC platform/windows/spectrum/spectrum_capture.cpp)
+ target_include_directories(lume-spectrum-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-spectrum-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-spectrum-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-spectrum-runtime PUBLIC lume-core PRIVATE ole32)
+ lume_enable_native_warnings(lume-spectrum-runtime)
+ 
+@@ -107,7 +107,7 @@ add_library(lume-widget-ui STATIC
+   platform/windows/widget_ui/LumeWidgetPositionEditor.cpp
+ )
+ target_include_directories(lume-widget-ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-widget-ui PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-ui PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-ui PRIVATE lume-window-surface gdiplus dwmapi user32 gdi32 comctl32 uxtheme d2d1 dwrite windowscodecs ole32 uuid imm32 msimg32 shell32)
+ lume_enable_native_warnings(lume-widget-ui)
+ 
+@@ -117,7 +117,7 @@ add_library(lume-native-clock STATIC
+   platform/windows/clock_runtime.cpp
+ )
+ target_include_directories(lume-native-clock PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-native-clock PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-native-clock PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-native-clock PUBLIC lume-widget-material PRIVATE lume-core lume-widget-ui d2d1 dwrite windowscodecs ole32 gdiplus user32 gdi32 uuid shell32)
+ lume_enable_native_warnings(lume-native-clock)
+ find_program(LUME_POWERSHELL NAMES pwsh powershell REQUIRED)
+@@ -138,14 +138,14 @@ lume_enable_native_warnings(lume-widget-material)
+ 
+ add_library(lume-widget-window STATIC platform/windows/widget_ui/native_widget_window.cpp)
+ target_include_directories(lume-widget-window PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-widget-window PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-window PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-window PUBLIC lume-core lume-widget-ui lume-widget-material PRIVATE user32 gdi32 shell32 shcore)
+ lume_enable_native_warnings(lume-widget-window)
+ 
+ add_library(lume-music-desktop-controls STATIC platform/windows/music_desktop_controls.cpp)
+ target_include_directories(lume-music-desktop-controls PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_compile_definitions(lume-music-desktop-controls PRIVATE
+-  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-music-desktop-controls PUBLIC lume-widget-window
+   PRIVATE lume-music-library lume-music-accounts runtimeobject shcore crypt32 windowscodecs ole32 uuid comctl32)
+ lume_enable_native_warnings(lume-music-desktop-controls)
+@@ -160,7 +160,7 @@ lume_enable_native_warnings(lume-pomodoro-view)
+ 
+ add_library(lume-moments-player STATIC platform/windows/moments/moments_player.cpp)
+ target_include_directories(lume-moments-player PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-moments-player PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-moments-player PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ # Media Foundation itself is loaded at run time (see the source); only its
+ # interface identifiers are linked.
+ target_link_libraries(lume-moments-player PUBLIC lume-widget-window PRIVATE mfuuid windowscodecs ole32)
+@@ -196,7 +196,7 @@ lume_enable_native_warnings(lume-performance-view)
+ 
+ add_library(lume-organizer-view STATIC platform/windows/organizer/organizer_view.cpp platform/windows/organizer/organizer_motion.cpp platform/windows/organizer/organizer_text.cpp platform/windows/organizer/organizer_icons.cpp platform/windows/organizer/organizer_icon_client.cpp platform/windows/organizer/organizer_drop_target.cpp platform/windows/organizer/shell_drag.cpp)
+ target_include_directories(lume-organizer-view PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-organizer-view PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-organizer-view PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-organizer-view PUBLIC lume-widget-ui lume-core PRIVATE lume-platform-windows normaliz shell32 windowscodecs ole32 uuid)
+ lume_enable_native_warnings(lume-organizer-view)
+ add_dependencies(lume-organizer-view LumeIconHost)
+@@ -219,7 +219,7 @@ add_library(lume-native-calendar STATIC
+ )
+ target_include_directories(lume-native-calendar PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_include_directories(lume-native-calendar SYSTEM PRIVATE "${LUME_WEBVIEW2_PACKAGE}/build/native/include")
+-target_compile_definitions(lume-native-calendar PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-native-calendar PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-native-calendar PUBLIC lume-core PRIVATE lume-widget-ui lume-widget-material lume-window-surface d2d1 dwrite windowscodecs ole32 gdiplus user32 gdi32 uuid comctl32 imm32 shcore dwmapi shell32)
+ lume_enable_native_warnings(lume-native-calendar)
+ 
+@@ -236,7 +236,7 @@ add_library(lume-page-window STATIC
+ target_include_directories(lume-page-window PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_include_directories(lume-page-window SYSTEM PRIVATE "${LUME_WEBVIEW2_PACKAGE}/build/native/include")
+ target_compile_definitions(lume-page-window PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+-target_compile_definitions(lume-page-window PUBLIC _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-page-window PUBLIC _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-page-window PRIVATE lume-core lume-window-surface lume-widget-ui lume-ui-integrity lume-platform-windows user32 gdi32 ole32 shell32 uuid dwmapi psapi shcore)
+ lume_enable_native_warnings(lume-page-window)
+ 
+@@ -246,7 +246,7 @@ add_library(lume-native-reminder STATIC
+   platform/windows/reminder/local_reminder_runtime.cpp
+ )
+ target_include_directories(lume-native-reminder PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-native-reminder PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-native-reminder PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-native-reminder PUBLIC lume-core PRIVATE lume-widget-ui gdiplus user32 gdi32 shell32)
+ lume_enable_native_warnings(lume-native-reminder)
+ 
+diff --git a/src/cmake/LayerSessions.cmake b/src/cmake/LayerSessions.cmake
+index 43154b4..6d637a3 100644
+--- a/src/cmake/LayerSessions.cmake
++++ b/src/cmake/LayerSessions.cmake
+@@ -49,7 +49,7 @@ add_library(lume-music-accounts STATIC
+ )
+ target_include_directories(lume-music-accounts PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_compile_features(lume-music-accounts PUBLIC cxx_std_17)
+-target_compile_definitions(lume-music-accounts PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-music-accounts PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-music-accounts PRIVATE winhttp bcrypt crypt32 ws2_32 shell32 lume-music-host-client)
+ lume_enable_native_warnings(lume-music-accounts)
+ 
+@@ -74,19 +74,19 @@ add_library(lume-performance-session STATIC apps/shell/performance_session.cpp)
+ 
+ add_library(lume-pomodoro-session STATIC apps/shell/pomodoro_session.cpp)
+ target_include_directories(lume-pomodoro-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-pomodoro-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-pomodoro-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-pomodoro-session PUBLIC lume-pomodoro-view lume-platform-windows)
+ lume_enable_native_warnings(lume-pomodoro-session)
+ 
+ add_library(lume-moments-session STATIC apps/shell/moments_session.cpp)
+ target_include_directories(lume-moments-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-moments-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-moments-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-moments-session PUBLIC lume-moments-player lume-platform-windows PRIVATE shell32 ole32)
+ lume_enable_native_warnings(lume-moments-session)
+ 
+ add_library(lume-countdown-session STATIC apps/shell/countdown_session.cpp)
+ target_include_directories(lume-countdown-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-countdown-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-countdown-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-countdown-session PUBLIC lume-countdown-view lume-platform-windows)
+ lume_enable_native_warnings(lume-countdown-session)
+ 
+@@ -94,11 +94,11 @@ add_library(lume-weather-session STATIC apps/shell/weather_session.cpp platform/
+ 
+ add_library(lume-organizer-session STATIC apps/shell/organizer_session.cpp platform/windows/organizer/desktop_organizer_source.cpp)
+ target_include_directories(lume-organizer-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-organizer-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-organizer-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-organizer-session PUBLIC lume-organizer-view lume-widget-window lume-platform-windows PRIVATE shell32 ole32 uuid)
+ lume_enable_native_warnings(lume-organizer-session)
+ target_include_directories(lume-weather-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-weather-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-weather-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-weather-session PUBLIC lume-weather-view lume-weather-runtime lume-widget-window lume-platform-windows PRIVATE comctl32 shell32 advapi32)
+ lume_enable_native_warnings(lume-weather-session)
+ 
+@@ -106,23 +106,23 @@ add_library(lume-notes-session STATIC apps/shell/notes_session.cpp platform/wind
+   platform/windows/notes/notes_page_window.cpp)
+ target_include_directories(lume-notes-session SYSTEM PRIVATE "${LUME_WEBVIEW2_PACKAGE}/build/native/include")
+ target_include_directories(lume-notes-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-notes-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-notes-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-notes-session PUBLIC lume-widget-window lume-platform-windows PRIVATE lume-widget-material lume-window-surface dwmapi shell32 ole32)
+ lume_enable_native_warnings(lume-notes-session)
+ 
+ add_library(lume-spectrum-session STATIC apps/shell/spectrum_session.cpp)
+ target_include_directories(lume-spectrum-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-spectrum-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-spectrum-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-spectrum-session PUBLIC lume-spectrum-view lume-spectrum-runtime lume-widget-window lume-platform-windows PRIVATE gdiplus)
+ lume_enable_native_warnings(lume-spectrum-session)
+ 
+ add_library(lume-almanac-session STATIC apps/shell/almanac_session.cpp)
+ target_include_directories(lume-almanac-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-almanac-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-almanac-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-almanac-session PUBLIC lume-almanac-view lume-platform-windows)
+ lume_enable_native_warnings(lume-almanac-session)
+ target_include_directories(lume-performance-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-performance-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-performance-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-performance-session PUBLIC lume-performance-view lume-platform-windows)
+ lume_enable_native_warnings(lume-performance-session)
+ 
+@@ -134,7 +134,7 @@ lume_enable_native_warnings(lume-calendar-session)
+ 
+ add_library(lume-taskbar-session STATIC apps/shell/taskbar_session.cpp)
+ target_include_directories(lume-taskbar-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-taskbar-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-taskbar-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-taskbar-session PUBLIC lume-taskbar-windows)
+ lume_enable_native_warnings(lume-taskbar-session)
+ 
+@@ -160,7 +160,7 @@ lume_enable_native_warnings(lume-material-permission-session)
+ 
+ add_library(lume-today-todo-session STATIC apps/shell/today_todo_session.cpp platform/windows/today_todo/today_todo_view.cpp)
+ target_include_directories(lume-today-todo-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-today-todo-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-today-todo-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-today-todo-session PUBLIC lume-native-calendar lume-widget-window lume-platform-windows)
+ lume_enable_native_warnings(lume-today-todo-session)
+ 
+@@ -181,14 +181,14 @@ add_library(lume-wallpaper-diagnostics STATIC
+   apps/shell/wallpaper_resource_monitor.cpp apps/shell/wallpaper_resource_history.cpp
+   platform/windows/wallpaper_resource_sampler.cpp)
+ target_include_directories(lume-wallpaper-diagnostics PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-wallpaper-diagnostics PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-wallpaper-diagnostics PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-wallpaper-diagnostics PRIVATE pdh psapi)
+ lume_enable_native_warnings(lume-wallpaper-diagnostics)
+ 
+ add_library(lume-diagnostic-report STATIC
+   apps/shell/diagnostic_report.cpp apps/shell/self_check.cpp apps/shell/resource_snapshot.cpp)
+ target_include_directories(lume-diagnostic-report PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-diagnostic-report PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-diagnostic-report PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-diagnostic-report PRIVATE lume-taskbar-windows lume-platform-windows lume-wallpaper-diagnostics
+   psapi dxgi d3d11 bcrypt shcore wevtapi version shell32 ole32)
+ lume_enable_native_warnings(lume-diagnostic-report)
+@@ -207,7 +207,7 @@ lume_enable_native_warnings(lume-island-media-adapter)
+ 
+ add_library(lume-wallpaper-session STATIC apps/shell/wallpaper_session.cpp platform/windows/wallpaper/download.cpp)
+ target_include_directories(lume-wallpaper-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-wallpaper-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-wallpaper-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-wallpaper-session PUBLIC lume-platform-windows lume-wallpaper-diagnostics PRIVATE ole32 shell32 wtsapi32 dwmapi winhttp bcrypt crypt32)
+ lume_enable_native_warnings(lume-wallpaper-session)
+ target_include_directories(lume-desktop-application PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+diff --git a/src/cmake/Radial.cmake b/src/cmake/Radial.cmake
+index 672d17c..5dd0836 100644
+--- a/src/cmake/Radial.cmake
++++ b/src/cmake/Radial.cmake
+@@ -3,18 +3,18 @@ add_library(lume-screenshot STATIC
+   platform/windows/screenshot/screenshot_render.cpp
+   platform/windows/screenshot/screenshot_editor.cpp)
+ target_include_directories(lume-screenshot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-screenshot PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-screenshot PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-screenshot PUBLIC user32 gdi32 gdiplus comdlg32 comctl32 ole32 dwmapi PRIVATE lume-widget-ui)
+ lume_enable_native_warnings(lume-screenshot)
+ add_library(lume-radial-runtime STATIC
+   platform/windows/radial/radial_shortcut.cpp
+   platform/windows/radial/radial_window.cpp)
+ target_include_directories(lume-radial-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-radial-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-radial-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-radial-runtime PUBLIC lume-core lume-widget-ui lume-widget-material PRIVATE user32 gdi32 gdiplus)
+ lume_enable_native_warnings(lume-radial-runtime)
+ add_library(lume-radial-session STATIC apps/shell/radial_session.cpp)
+ target_include_directories(lume-radial-session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_compile_definitions(lume-radial-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-radial-session PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-radial-session PUBLIC lume-radial-runtime lume-platform-windows lume-screenshot)
+ lume_enable_native_warnings(lume-radial-session)
+diff --git a/src/cmake/UpdateNotification.cmake b/src/cmake/UpdateNotification.cmake
+index f23760e..b777607 100644
+--- a/src/cmake/UpdateNotification.cmake
++++ b/src/cmake/UpdateNotification.cmake
+@@ -8,7 +8,7 @@ lume_enable_native_warnings(lume-update-notification-core)
+ add_library(lume-update-presenter STATIC
+   "${_update_notification_root}/platform/windows/update_notification/update_presenter.cpp")
+ target_include_directories(lume-update-presenter PUBLIC "${_update_notification_root}")
+-target_compile_definitions(lume-update-presenter PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-update-presenter PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-update-presenter PRIVATE lume-widget-material lume-widget-ui user32 gdi32 gdiplus)
+ lume_enable_native_warnings(lume-update-presenter)
+ add_library(lume-update-notification-session STATIC
+@@ -58,7 +58,7 @@ if(BUILD_TESTING)
+   target_compile_definitions(lume-application-settings-update-observer-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+   add_executable(lume-update-presenter-test "${_update_notification_root}/tests/unit/update_presenter_test.cpp")
+   target_link_libraries(lume-update-presenter-test PRIVATE lume-update-presenter user32 gdi32)
+-  target_compile_definitions(lume-update-presenter-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-update-presenter-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   # Keep the ABI fixture separate from production LumeGlass.dll and fallback tests.
+   add_library(lume-update-material-fixture SHARED "${_update_notification_root}/tests/unit/update_presenter_test.cpp")
+   target_include_directories(lume-update-material-fixture PRIVATE "${_update_notification_root}")
+diff --git a/src/core/weather/weather_location.cpp b/src/core/weather/weather_location.cpp
+index eecb4ff..18ebd6d 100644
+--- a/src/core/weather/weather_location.cpp
++++ b/src/core/weather/weather_location.cpp
+@@ -1,4 +1,4 @@
+-#include "core/weather/weather_location.h"
++﻿#include "core/weather/weather_location.h"
+ #include "vendor/nlohmann/json.hpp"
+ #include <algorithm>
+ #include <charconv>
+@@ -334,11 +334,11 @@ LocationResult WeatherLocation::Resolve(std::string_view city, const Cancellatio
+         Location candidate = candidates.front();
+         if (candidates.size() == 2 && !agreement) {
+             // Two disagreeing providers are not evidence that the user moved.
+-            const auto near = std::find_if(candidates.begin(), candidates.end(), [&](const auto& item) {
++            const auto nearest = std::find_if(candidates.begin(), candidates.end(), [&](const auto& item) {
+                 return trusted_ && DistanceKm(trusted_->location, item) <= NearKm;
+             });
+-            if (near == candidates.end()) { pending_.reset(); Persist(); return keep(); }
+-            candidate = *near;
++            if (nearest == candidates.end()) { pending_.reset(); Persist(); return keep(); }
++            candidate = *nearest;
+         }
+         if (trusted_ && DistanceKm(trusted_->location, candidate) > NearKm && !agreement) {
+             if (!pending_ || DistanceKm(*pending_, candidate) > NearKm || now - pendingAt_ < Minute) {
+diff --git a/src/platform/windows/dynamic_island/notification_display_policy.h b/src/platform/windows/dynamic_island/notification_display_policy.h
+index f390828..b9b1c65 100644
+--- a/src/platform/windows/dynamic_island/notification_display_policy.h
++++ b/src/platform/windows/dynamic_island/notification_display_policy.h
+@@ -1,4 +1,4 @@
+-#pragma once
++﻿#pragma once
+ #include <windows.h>
+ #include <shellapi.h>
+ #include <shlobj.h>
+@@ -9,15 +9,13 @@ namespace lume::platform::windows {
+ // the input desktop before showing content.
+ inline bool AllowIslandNotificationState(QUERY_USER_NOTIFICATION_STATE state, bool protectedOnTarget) {
+     if (protectedOnTarget) return false;
+-    switch (state) {
+-    case QUNS_ACCEPTS_NOTIFICATIONS:
+-    case QUNS_BUSY:
+-    case QUNS_APP:
+-        return true;
+-    default:
+-        // Absent user, exclusive games, presentations, quiet time and unknown
+-        // states continue to suppress notifications.
+-        return false;
+-    }
++    // QUNS_APP (7) is missing from the Windows 7 SDK enum, so compare by value
++    // instead of a switch to keep the Win7-target build warning-free.
++    if (state == QUNS_ACCEPTS_NOTIFICATIONS) return true;
++    if (state == QUNS_BUSY) return true;
++    if (static_cast<int>(state) == static_cast<int>(QUNS_APP)) return true;
++    // Absent user, exclusive games, presentations, quiet time and unknown
++    // states continue to suppress notifications.
++    return false;
+ }
+ } // namespace lume::platform::windows
+diff --git a/src/platform/windows/dynamic_island/notification_receiver.cpp b/src/platform/windows/dynamic_island/notification_receiver.cpp
+index 407ec3a..ea4a0da 100644
+--- a/src/platform/windows/dynamic_island/notification_receiver.cpp
++++ b/src/platform/windows/dynamic_island/notification_receiver.cpp
+@@ -1,4 +1,4 @@
+-#include "platform/windows/dynamic_island/notification_receiver.h"
++﻿#include "platform/windows/dynamic_island/notification_receiver.h"
+ #include "platform/windows/diagnostics/runtime_log.h"
+ #include <windows.h>
+ #include <appmodel.h>
+@@ -296,7 +296,7 @@ struct IslandNotificationReceiver::Impl : std::enable_shared_from_this<Impl> {
+         }
+         return operation.Status() == winrt::Windows::Foundation::AsyncStatus::Completed;
+     }
+-    static ReceivedIslandNotification Notice(UserNotification const& notification, std::uint32_t id, std::int64_t created, bool preview) {
++    static ReceivedIslandNotification Notice(winrt::Windows::UI::Notifications::UserNotification const& notification, std::uint32_t id, std::int64_t created, bool preview) {
+         ReceivedIslandNotification notice{"qq", "qq:" + std::to_string(id) + ":" + std::to_string(created), {}, {}};
+         if (preview) {
+           try {
+diff --git a/src/platform/windows/folia_music_runtime.cpp b/src/platform/windows/folia_music_runtime.cpp
+index 61178a8..403115b 100644
+--- a/src/platform/windows/folia_music_runtime.cpp
++++ b/src/platform/windows/folia_music_runtime.cpp
+@@ -1,4 +1,4 @@
+-#include "platform/windows/folia_music_runtime.h"
++﻿#include "platform/windows/folia_music_runtime.h"
+ #include "platform/windows/folia_runtime_download.h"
+ #include "platform/windows/music_provider_credentials.h"
+ #include <windows.h>
+@@ -185,8 +185,9 @@ struct FoliaMusicRuntime::Impl {
+         auto* list = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
+         bool allocated = valid && InitializeProcThreadAttributeList(list, 2, 0, &bytes);
+         HANDLE inherited[]{childInput, childOutput, null};
+-        valid = allocated && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherited, sizeof(inherited), nullptr, nullptr) &&
+-            UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, &job, sizeof(job), nullptr, nullptr);
++        const bool handlesListed = allocated && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherited, sizeof(inherited), nullptr, nullptr);
++    const bool jobAssignedAtCreate = handlesListed && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, &job, sizeof(job), nullptr, nullptr);
++    valid = handlesListed;
+         STARTUPINFOEXW startup{}; startup.StartupInfo.cb = sizeof(startup);
+         startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+         startup.StartupInfo.wShowWindow = SW_HIDE;
+@@ -200,7 +201,9 @@ struct FoliaMusicRuntime::Impl {
+         CloseHandle(childInput); CloseHandle(childOutput);
+         if (null != INVALID_HANDLE_VALUE) CloseHandle(null);
+         if (!started) { Close(); throw std::runtime_error("unavailable"); }
+-        process = created.hProcess;
++        
++    if (!jobAssignedAtCreate) AssignProcessToJobObject(job, created.hProcess);
++    process = created.hProcess;
+         const bool resumed = ResumeThread(created.hThread) != static_cast<DWORD>(-1); CloseHandle(created.hThread);
+         if (!resumed) { Close(); throw std::runtime_error("unavailable"); }
+         { std::lock_guard lock(mutex); ++generation; }
+diff --git b/src/platform/windows/lume_win7_compat.cpp b/src/platform/windows/lume_win7_compat.cpp
+new file mode 100644
+index 0000000..7cb437c
+--- /dev/null
++++ b/src/platform/windows/lume_win7_compat.cpp
+@@ -0,0 +1,300 @@
++// Runtime-dispatch implementations for the Windows 7 compatibility shim.
++// Every replacement first tries the real Windows 8/10/11 export; only when the
++// export is missing (i.e. running on Windows 7) does it use the fallback.
++#include "lume_win7_compat.h"
++
++#ifdef LUME_TARGET_WIN7
++
++#include <shellapi.h>
++#include <string.h>
++
++namespace {
++
++template <typename Fn>
++Fn ResolveExport(HMODULE module, const char* name) {
++    if (!module) return nullptr;
++    return reinterpret_cast<Fn>(reinterpret_cast<void*>(GetProcAddress(module, name)));
++}
++
++HMODULE User32Module() {
++    static HMODULE module = GetModuleHandleW(L"user32.dll");
++    return module;
++}
++
++HMODULE ShcoreModule() {
++    static HMODULE module = nullptr;
++    static bool tried = false;
++    if (!tried) {
++        tried = true;
++        module = LoadLibraryW(L"shcore.dll");
++    }
++    return module;
++}
++
++HMODULE DcompModule() {
++    static HMODULE module = nullptr;
++    static bool tried = false;
++    if (!tried) {
++        tried = true;
++        module = LoadLibraryW(L"dcomp.dll");
++    }
++    return module;
++}
++
++UINT SystemDpiFallback() {
++    static UINT cached = 0;
++    if (cached != 0) return cached;
++    UINT dpi = 96;
++    HDC dc = GetDC(nullptr);
++    if (dc) {
++        int value = GetDeviceCaps(dc, LOGPIXELSX);
++        if (value > 0) dpi = static_cast<UINT>(value);
++        ReleaseDC(nullptr, dc);
++    }
++    cached = dpi;
++    return cached;
++}
++
++}  // namespace
++
++extern "C" {
++
++UINT WINAPI LumeCompatGetDpiForWindow(HWND hwnd) {
++    using Fn = UINT(WINAPI*)(HWND);
++    static Fn fn = ResolveExport<Fn>(User32Module(), "GetDpiForWindow");
++    if (fn) return fn(hwnd);
++    (void)hwnd;
++    return SystemDpiFallback();
++}
++
++UINT WINAPI LumeCompatGetDpiForSystem(VOID) {
++    using Fn = UINT(WINAPI*)(VOID);
++    static Fn fn = ResolveExport<Fn>(User32Module(), "GetDpiForSystem");
++    if (fn) return fn();
++    return SystemDpiFallback();
++}
++
++HRESULT WINAPI LumeCompatGetDpiForMonitor(HMONITOR monitor, int dpiType, UINT* dpiX, UINT* dpiY) {
++    using Fn = HRESULT(WINAPI*)(HMONITOR, int, UINT*, UINT*);
++    static Fn fn = ResolveExport<Fn>(ShcoreModule(), "GetDpiForMonitor");
++    if (fn) return fn(monitor, dpiType, dpiX, dpiY);
++    (void)monitor;
++    (void)dpiType;
++    if (!dpiX || !dpiY) return E_INVALIDARG;
++    *dpiX = SystemDpiFallback();
++    *dpiY = SystemDpiFallback();
++    return S_OK;
++}
++
++int WINAPI LumeCompatGetSystemMetricsForDpi(int nIndex, UINT dpi) {
++    using Fn = int(WINAPI*)(int, UINT);
++    static Fn fn = ResolveExport<Fn>(User32Module(), "GetSystemMetricsForDpi");
++    if (fn) return fn(nIndex, dpi);
++    if (dpi == 0) dpi = 96;
++    return MulDiv(GetSystemMetrics(nIndex), static_cast<int>(dpi), 96);
++}
++
++BOOL WINAPI LumeCompatSetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT value) {
++    using Fn = BOOL(WINAPI*)(DPI_AWARENESS_CONTEXT);
++    static Fn fn = ResolveExport<Fn>(User32Module(), "SetProcessDpiAwarenessContext");
++    if (fn) return fn(value);
++    // Windows 7 only supports system DPI awareness.
++    return SetProcessDPIAware();
++}
++
++DPI_AWARENESS_CONTEXT WINAPI LumeCompatSetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT value) {
++    using Fn = DPI_AWARENESS_CONTEXT(WINAPI*)(DPI_AWARENESS_CONTEXT);
++    static Fn fn = ResolveExport<Fn>(User32Module(), "SetThreadDpiAwarenessContext");
++    if (fn) return fn(value);
++    (void)value;
++    return nullptr;
++}
++
++LONG WINAPI LumeCompatGetCurrentPackageFullName(UINT32* packageFullNameLength, PWSTR packageFullName) {
++    using Fn = LONG(WINAPI*)(UINT32*, PWSTR);
++    static Fn fn = ResolveExport<Fn>(GetModuleHandleW(L"kernel32.dll"), "GetCurrentPackageFullName");
++    if (fn) return fn(packageFullNameLength, packageFullName);
++    if (packageFullNameLength) *packageFullNameLength = 0;
++    return APPMODEL_ERROR_NO_PACKAGE;
++}
++
++HRESULT WINAPI LumeCompatDCompositionCreateDevice(IUnknown* dxgiDevice, REFIID iid, void** dcompositionDevice) {
++    using Fn = HRESULT(WINAPI*)(IUnknown*, REFIID, void**);
++    static Fn fn = ResolveExport<Fn>(DcompModule(), "DCompositionCreateDevice");
++    if (fn) return fn(dxgiDevice, iid, dcompositionDevice);
++    if (dcompositionDevice) *dcompositionDevice = nullptr;
++    (void)dxgiDevice;
++    (void)iid;
++    return E_NOTIMPL;
++}
++
++
++NTSTATUS WINAPI LumeCompatBCryptHash(BCRYPT_ALG_HANDLE hAlgorithm, PUCHAR pbSecret, ULONG cbSecret,
++                                     PUCHAR pbInput, ULONG cbInput, PUCHAR pbOutput, ULONG cbOutput) {
++    using Fn = NTSTATUS(WINAPI*)(BCRYPT_ALG_HANDLE, PUCHAR, ULONG, PUCHAR, ULONG, PUCHAR, ULONG);
++    static Fn fn = ResolveExport<Fn>(GetModuleHandleW(L"bcrypt.dll"), "BCryptHash");
++    if (fn) return fn(hAlgorithm, pbSecret, cbSecret, pbInput, cbInput, pbOutput, cbOutput);
++    // Windows 7: compose the same one-shot hash manually.
++    BCRYPT_HASH_HANDLE hash = nullptr;
++    NTSTATUS status = BCryptCreateHash(hAlgorithm, &hash, nullptr, 0, pbSecret, cbSecret, 0);
++    if (status < 0) return status;
++    status = BCryptHashData(hash, pbInput, cbInput, 0);
++    if (status >= 0) status = BCryptFinishHash(hash, pbOutput, cbOutput, 0);
++    BCryptDestroyHash(hash);
++    return status;
++}
++
++HRESULT WINAPI LumeCompatCreateRandomAccessStreamOverStream(IStream* stream, int options, REFIID iid, void** object) {
++    using Fn = HRESULT(WINAPI*)(IStream*, int, REFIID, void**);
++    static HMODULE module = LoadLibraryW(L"shlwapi.dll");
++    static Fn fn = ResolveExport<Fn>(module, "CreateRandomAccessStreamOverStream");
++    if (fn) return fn(stream, options, iid, object);
++    (void)stream;
++    (void)options;
++    (void)iid;
++    if (object) *object = nullptr;
++    return E_NOTIMPL;
++}
++
++// The Windows Runtime (WinRT) does not exist on Windows 7. These entry points
++// are resolved from combase.dll at runtime and report "not implemented" there
++// so callers fall back to their non-WinRT paths instead of failing to load.
++namespace {
++HMODULE CombaseModule() {
++    static HMODULE module = nullptr;
++    static bool tried = false;
++    if (!tried) {
++        tried = true;
++        module = LoadLibraryW(L"combase.dll");
++    }
++    return module;
++}
++}  // namespace
++
++HRESULT WINAPI LumeCompatRoInitialize(RO_INIT_TYPE initType) {
++    using Fn = HRESULT(WINAPI*)(RO_INIT_TYPE);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "RoInitialize");
++    if (fn) return fn(initType);
++    (void)initType;
++    return E_NOTIMPL;
++}
++
++void WINAPI LumeCompatRoUninitialize(void) {
++    using Fn = void(WINAPI*)(void);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "RoUninitialize");
++    if (fn) fn();
++}
++
++HRESULT WINAPI LumeCompatRoGetActivationFactory(HSTRING activatableClassId, REFIID iid, void** factory) {
++    using Fn = HRESULT(WINAPI*)(HSTRING, REFIID, void**);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "RoGetActivationFactory");
++    if (fn) return fn(activatableClassId, iid, factory);
++    (void)activatableClassId;
++    (void)iid;
++    if (factory) *factory = nullptr;
++    return E_NOTIMPL;
++}
++
++HRESULT WINAPI LumeCompatRoActivateInstance(HSTRING activatableClassId, IInspectable** instance) {
++    using Fn = HRESULT(WINAPI*)(HSTRING, IInspectable**);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "RoActivateInstance");
++    if (fn) return fn(activatableClassId, instance);
++    (void)activatableClassId;
++    if (instance) *instance = nullptr;
++    return E_NOTIMPL;
++}
++
++HRESULT WINAPI LumeCompatWindowsCreateString(PCNZWCH sourceString, UINT32 length, HSTRING* string) {
++    using Fn = HRESULT(WINAPI*)(PCNZWCH, UINT32, HSTRING*);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "WindowsCreateString");
++    if (fn) return fn(sourceString, length, string);
++    (void)sourceString;
++    (void)length;
++    if (string) *string = nullptr;
++    return E_NOTIMPL;
++}
++
++HRESULT WINAPI LumeCompatWindowsCreateStringReference(PCWSTR sourceString, UINT32 length,
++                                                      HSTRING_HEADER* hstringHeader, HSTRING* string) {
++    using Fn = HRESULT(WINAPI*)(PCWSTR, UINT32, HSTRING_HEADER*, HSTRING*);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "WindowsCreateStringReference");
++    if (fn) return fn(sourceString, length, hstringHeader, string);
++    (void)sourceString;
++    (void)length;
++    (void)hstringHeader;
++    if (string) *string = nullptr;
++    return E_NOTIMPL;
++}
++
++HRESULT WINAPI LumeCompatWindowsDeleteString(HSTRING string) {
++    using Fn = HRESULT(WINAPI*)(HSTRING);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "WindowsDeleteString");
++    if (fn) return fn(string);
++    (void)string;
++    return S_OK;
++}
++
++PCWSTR WINAPI LumeCompatWindowsGetStringRawBuffer(HSTRING string, UINT32* length) {
++    using Fn = PCWSTR(WINAPI*)(HSTRING, UINT32*);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "WindowsGetStringRawBuffer");
++    if (fn) return fn(string, length);
++    (void)string;
++    if (length) *length = 0;
++    return nullptr;
++}
++
++HRESULT WINAPI LumeCompatWindowsDeleteStringBuffer(HSTRING_BUFFER bufferHandle) {
++    using Fn = HRESULT(WINAPI*)(HSTRING_BUFFER);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "WindowsDeleteStringBuffer");
++    if (fn) return fn(bufferHandle);
++    (void)bufferHandle;
++    return E_NOTIMPL;
++}
++
++HRESULT WINAPI LumeCompatWindowsPreallocateStringBuffer(UINT32 length, WCHAR** charBuffer,
++                                                        HSTRING_BUFFER* bufferHandle) {
++    using Fn = HRESULT(WINAPI*)(UINT32, WCHAR**, HSTRING_BUFFER*);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "WindowsPreallocateStringBuffer");
++    if (fn) return fn(length, charBuffer, bufferHandle);
++    (void)length;
++    if (charBuffer) *charBuffer = nullptr;
++    if (bufferHandle) *bufferHandle = nullptr;
++    return E_NOTIMPL;
++}
++
++HRESULT WINAPI LumeCompatWindowsPromoteStringBuffer(HSTRING_BUFFER bufferHandle, HSTRING* string) {
++    using Fn = HRESULT(WINAPI*)(HSTRING_BUFFER, HSTRING*);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "WindowsPromoteStringBuffer");
++    if (fn) return fn(bufferHandle, string);
++    (void)bufferHandle;
++    if (string) *string = nullptr;
++    return E_NOTIMPL;
++}
++
++HRESULT WINAPI LumeCompatRoOriginateLanguageException(HRESULT error, HSTRING message, void* exception) {
++    using Fn = HRESULT(WINAPI*)(HRESULT, HSTRING, void*);
++    static Fn fn = ResolveExport<Fn>(CombaseModule(), "RoOriginateLanguageException");
++    if (fn) return fn(error, message, exception);
++    (void)message;
++    (void)exception;
++    return error;
++}
++
++void WINAPI LumeCompatGetSystemTimePreciseAsFileTime(LPFILETIME fileTime) {
++    using Fn = void(WINAPI*)(LPFILETIME);
++    static Fn fn = ResolveExport<Fn>(GetModuleHandleW(L"kernel32.dll"), "GetSystemTimePreciseAsFileTime");
++    if (fn) { fn(fileTime); return; }
++    GetSystemTimeAsFileTime(fileTime);
++}
++
++int WINAPI LumeCompatGetUserDefaultGeoName(LPWSTR geoName, int geoNameCount) {
++    using Fn = int(WINAPI*)(LPWSTR, int);
++    static Fn fn = ResolveExport<Fn>(GetModuleHandleW(L"kernel32.dll"), "GetUserDefaultGeoName");
++    if (fn) return fn(geoName, geoNameCount);
++    if (geoName && geoNameCount > 0) geoName[0] = 0;
++    return 0;
++}
++
++}  // extern "C"
++
++#endif  // LUME_TARGET_WIN7
+\ No newline at end of file
+diff --git b/src/platform/windows/lume_win7_compat.h b/src/platform/windows/lume_win7_compat.h
+new file mode 100644
+index 0000000..ceba2a8
+--- /dev/null
++++ b/src/platform/windows/lume_win7_compat.h
+@@ -0,0 +1,179 @@
++// Lume Windows 7 compatibility shim.
++//
++// Windows 7 (NT 6.1) lacks a number of per-monitor DPI, packaging, WinRT and
++// composition entry points that Lume 1.1.6 links against directly. Under the
++// LUME_TARGET_WIN7 target this header force-includes replacements that resolve
++// the real API at runtime (so Windows 10/11 still gets the native behaviour)
++// and fall back to a Windows 7 compatible implementation when the export is
++// missing.
++#pragma once
++#ifndef LUME_WIN7_COMPAT_H
++#define LUME_WIN7_COMPAT_H
++
++#ifndef WIN32_LEAN_AND_MEAN
++#define WIN32_LEAN_AND_MEAN
++#endif
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#include <objbase.h>
++#include <unknwn.h>
++
++#ifdef LUME_TARGET_WIN7
++
++// Headers that declare the wrapped APIs must be pulled in *before* the macros
++// below so their own declarations are not renamed.
++#include <shellscalingapi.h>
++#include <shellapi.h>
++#include <mfapi.h>
++#include <mftransform.h>
++#include <appmodel.h>
++#include <shlwapi.h>
++#include <roapi.h>
++#include <winstring.h>
++
++// DirectComposition, DXGI 1.2, DesktopWallpaper, bcrypt ECC and Win10 interop
++// declarations are gated on a newer NTDDI in the SDK headers. Pull the
++// declarations in under a temporary NTDDI raise so the types compile for the
++// Windows 7 target; every call is dispatched at runtime through the shims below.
++#ifdef NTDDI_VERSION
++#pragma push_macro("NTDDI_VERSION")
++#undef NTDDI_VERSION
++#define NTDDI_VERSION NTDDI_WIN10
++#include <shobjidl.h>
++#include <bcrypt.h>
++#include <dxgi1_2.h>
++#include <d3d11_1.h>
++#include <dcomp.h>
++#include <windowsstoragecom.h>
++#include <systemmediatransportcontrolsinterop.h>
++#pragma pop_macro("NTDDI_VERSION")
++#endif
++
++// rpcndr.h still defines the legacy 16-bit 'small' type macro below Windows 8.
++#ifdef small
++#undef small
++#endif
++
++#ifndef WS_EX_NOREDIRECTIONBITMAP
++#define WS_EX_NOREDIRECTIONBITMAP 0x00200000L
++#endif
++#ifndef APPMODEL_ERROR_NO_PACKAGE
++#define APPMODEL_ERROR_NO_PACKAGE 15700L
++#endif
++#ifndef EVENT_OBJECT_CLOAKED
++#define EVENT_OBJECT_CLOAKED 0x8017
++#endif
++#ifndef EVENT_OBJECT_UNCLOAKED
++#define EVENT_OBJECT_UNCLOAKED 0x8018
++#endif
++#ifndef QUNS_APP
++#define QUNS_APP (7)
++#endif
++#ifndef PROC_THREAD_ATTRIBUTE_JOB_LIST
++#define PROC_THREAD_ATTRIBUTE_JOB_LIST ProcThreadAttributeValue(13, FALSE, TRUE, FALSE)
++#endif
++#ifndef BCRYPT_SHA256_ALG_HANDLE
++#define BCRYPT_SHA256_ALG_HANDLE ((BCRYPT_ALG_HANDLE)0x00000041)
++#endif
++#ifndef BSOS_DEFAULT
++#define BSOS_DEFAULT 0
++#endif
++
++#ifndef DPI_AWARENESS_CONTEXT_UNAWARE
++#define DPI_AWARENESS_CONTEXT_UNAWARE ((DPI_AWARENESS_CONTEXT)-1)
++#define DPI_AWARENESS_CONTEXT_SYSTEM_AWARE ((DPI_AWARENESS_CONTEXT)-2)
++#define DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE ((DPI_AWARENESS_CONTEXT)-3)
++#define DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 ((DPI_AWARENESS_CONTEXT)-4)
++#define DPI_AWARENESS_CONTEXT_UNAWARE_GDISCALED ((DPI_AWARENESS_CONTEXT)-5)
++#endif
++
++// MF_MT_VIDEO_ROTATION was introduced with Windows 8; Windows 7 Media
++// Foundation never reports it, so reading it simply returns the default.
++inline const GUID LumeCompatMF_MT_VIDEO_ROTATION = {
++    0xC380465D, 0x2271, 0x428C, {0x9B, 0x83, 0xEC, 0xEA, 0x3B, 0x4A, 0x85, 0xC1}};
++#ifndef MF_MT_VIDEO_ROTATION
++#define MF_MT_VIDEO_ROTATION LumeCompatMF_MT_VIDEO_ROTATION
++#endif
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++UINT WINAPI LumeCompatGetDpiForWindow(HWND hwnd);
++UINT WINAPI LumeCompatGetDpiForSystem(VOID);
++HRESULT WINAPI LumeCompatGetDpiForMonitor(HMONITOR monitor, int dpiType, UINT* dpiX, UINT* dpiY);
++int WINAPI LumeCompatGetSystemMetricsForDpi(int nIndex, UINT dpi);
++BOOL WINAPI LumeCompatSetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT value);
++DPI_AWARENESS_CONTEXT WINAPI LumeCompatSetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT value);
++LONG WINAPI LumeCompatGetCurrentPackageFullName(UINT32* packageFullNameLength, PWSTR packageFullName);
++HRESULT WINAPI LumeCompatDCompositionCreateDevice(IUnknown* dxgiDevice, REFIID iid, void** dcompositionDevice);
++NTSTATUS WINAPI LumeCompatBCryptHash(BCRYPT_ALG_HANDLE hAlgorithm, PUCHAR pbSecret, ULONG cbSecret,
++                                     PUCHAR pbInput, ULONG cbInput, PUCHAR pbOutput, ULONG cbOutput);
++HRESULT WINAPI LumeCompatCreateRandomAccessStreamOverStream(IStream* stream, int options, REFIID iid, void** object);
++HRESULT WINAPI LumeCompatRoInitialize(RO_INIT_TYPE initType);
++void WINAPI LumeCompatRoUninitialize(void);
++HRESULT WINAPI LumeCompatRoGetActivationFactory(HSTRING activatableClassId, REFIID iid, void** factory);
++HRESULT WINAPI LumeCompatRoOriginateLanguageException(HRESULT error, HSTRING message, void* exception);
++void WINAPI LumeCompatGetSystemTimePreciseAsFileTime(LPFILETIME fileTime);
++int WINAPI LumeCompatGetUserDefaultGeoName(LPWSTR geoName, int geoNameCount);
++HRESULT WINAPI LumeCompatRoActivateInstance(HSTRING activatableClassId, IInspectable** instance);
++HRESULT WINAPI LumeCompatWindowsCreateString(PCNZWCH sourceString, UINT32 length, HSTRING* string);
++HRESULT WINAPI LumeCompatWindowsCreateStringReference(PCWSTR sourceString, UINT32 length,
++                                                      HSTRING_HEADER* hstringHeader, HSTRING* string);
++HRESULT WINAPI LumeCompatWindowsDeleteString(HSTRING string);
++PCWSTR WINAPI LumeCompatWindowsGetStringRawBuffer(HSTRING string, UINT32* length);
++HRESULT WINAPI LumeCompatWindowsDeleteStringBuffer(HSTRING_BUFFER bufferHandle);
++HRESULT WINAPI LumeCompatWindowsPreallocateStringBuffer(UINT32 length, WCHAR** charBuffer,
++                                                        HSTRING_BUFFER* bufferHandle);
++HRESULT WINAPI LumeCompatWindowsPromoteStringBuffer(HSTRING_BUFFER bufferHandle, HSTRING* string);
++#ifdef __cplusplus
++}
++#endif
++
++#undef GetDpiForWindow
++#undef GetDpiForSystem
++#undef GetDpiForMonitor
++#undef GetSystemMetricsForDpi
++#undef SetProcessDpiAwarenessContext
++#undef SetThreadDpiAwarenessContext
++#undef GetCurrentPackageFullName
++#undef DCompositionCreateDevice
++#undef BCryptHash
++#undef CreateRandomAccessStreamOverStream
++#undef RoInitialize
++#undef RoUninitialize
++#undef RoGetActivationFactory
++#undef RoActivateInstance
++#undef WindowsCreateString
++#undef WindowsCreateStringReference
++#undef WindowsDeleteString
++#undef WindowsGetStringRawBuffer
++#undef WindowsDeleteStringBuffer
++#undef WindowsPreallocateStringBuffer
++#undef WindowsPromoteStringBuffer
++
++#define GetDpiForWindow LumeCompatGetDpiForWindow
++#define GetDpiForSystem LumeCompatGetDpiForSystem
++#define GetDpiForMonitor LumeCompatGetDpiForMonitor
++#define GetSystemMetricsForDpi LumeCompatGetSystemMetricsForDpi
++#define SetProcessDpiAwarenessContext LumeCompatSetProcessDpiAwarenessContext
++#define SetThreadDpiAwarenessContext LumeCompatSetThreadDpiAwarenessContext
++#define GetCurrentPackageFullName LumeCompatGetCurrentPackageFullName
++#define DCompositionCreateDevice LumeCompatDCompositionCreateDevice
++#define BCryptHash LumeCompatBCryptHash
++#define CreateRandomAccessStreamOverStream LumeCompatCreateRandomAccessStreamOverStream
++#define RoInitialize LumeCompatRoInitialize
++#define RoUninitialize LumeCompatRoUninitialize
++#define RoGetActivationFactory LumeCompatRoGetActivationFactory
++#define RoActivateInstance LumeCompatRoActivateInstance
++#define WindowsCreateString LumeCompatWindowsCreateString
++#define WindowsCreateStringReference LumeCompatWindowsCreateStringReference
++#define WindowsDeleteString LumeCompatWindowsDeleteString
++#define WindowsGetStringRawBuffer LumeCompatWindowsGetStringRawBuffer
++#define WindowsDeleteStringBuffer LumeCompatWindowsDeleteStringBuffer
++#define WindowsPreallocateStringBuffer LumeCompatWindowsPreallocateStringBuffer
++#define WindowsPromoteStringBuffer LumeCompatWindowsPromoteStringBuffer
++
++#endif  // LUME_TARGET_WIN7
++#endif  // LUME_WIN7_COMPAT_H
+\ No newline at end of file
+diff --git b/src/platform/windows/lume_win7_link_shims.cpp b/src/platform/windows/lume_win7_link_shims.cpp
+new file mode 100644
+index 0000000..30038bb
+--- /dev/null
++++ b/src/platform/windows/lume_win7_link_shims.cpp
+@@ -0,0 +1,45 @@
++// Link-time shims for Windows 8+ imports that cannot be redirected by a
++// preprocessor macro:
++//   * C++/WinRT declares RoGetActivationFactory / RoOriginateLanguageException
++//     through WINRT_IMPL_LINK, which uses /alternatename to bind the internal
++//     WINRT_IMPL_* symbols to the real Win8+ API names.
++//   * The compiler may reference GetSystemTimePreciseAsFileTime (via C++/WinRT
++//     clock) and GetUserDefaultGeoName through their __imp_ slots.
++// This translation unit is compiled with LUME_WIN7_COMPAT_H defined so the
++// force-included compatibility header (and windows.h's dllimport declarations)
++// is skipped; the plain functions and __imp_ pointer symbols below call the
++// runtime-dispatch wrappers in lume_win7_compat.cpp. /include directives make
++// the linker pick these definitions instead of the Windows 8+ import stubs.
++#pragma comment(linker, "/include:RoGetActivationFactory")
++#pragma comment(linker, "/include:RoOriginateLanguageException")
++#pragma comment(linker, "/include:GetSystemTimePreciseAsFileTime")
++#pragma comment(linker, "/include:__imp_GetSystemTimePreciseAsFileTime")
++
++#ifdef _WIN64
++extern "C" {
++
++typedef long HRESULT;
++typedef unsigned short WCHAR_T;
++
++void __stdcall LumeCompatGetSystemTimePreciseAsFileTime(void* fileTime);
++HRESULT __stdcall LumeCompatRoGetActivationFactory(void* classId, const void* iid, void** factory);
++HRESULT __stdcall LumeCompatRoOriginateLanguageException(HRESULT error, void* message, void* exception);
++
++HRESULT __stdcall RoGetActivationFactory(void* classId, const void* iid, void** factory) {
++    return LumeCompatRoGetActivationFactory(classId, iid, factory);
++}
++
++HRESULT __stdcall RoOriginateLanguageException(HRESULT error, void* message, void* exception) {
++    return LumeCompatRoOriginateLanguageException(error, message, exception);
++}
++
++void __stdcall GetSystemTimePreciseAsFileTime(void* fileTime) {
++    LumeCompatGetSystemTimePreciseAsFileTime(fileTime);
++}
++
++void* __imp_RoGetActivationFactory = reinterpret_cast<void*>(&RoGetActivationFactory);
++void* __imp_RoOriginateLanguageException = reinterpret_cast<void*>(&RoOriginateLanguageException);
++void* __imp_GetSystemTimePreciseAsFileTime = reinterpret_cast<void*>(&GetSystemTimePreciseAsFileTime);
++
++}  // extern "C"
++#endif  // _WIN64
+\ No newline at end of file
+diff --git b/src/platform/windows/material/build-material.full.ps1 b/src/platform/windows/material/build-material.full.ps1
+new file mode 100644
+index 0000000..c96390d
+--- /dev/null
++++ b/src/platform/windows/material/build-material.full.ps1
+@@ -0,0 +1,25 @@
++param([Parameter(Mandatory=$true)][string]$OutputDirectory)
++$ErrorActionPreference='Stop'
++$vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
++$installation=& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
++if(!$installation){throw 'MSVC x64 Build Tools are required for the C++/WinRT material module.'}
++$version=(Get-Content (Join-Path $installation 'VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt')).Trim()
++$msvc=Join-Path $installation "VC/Tools/MSVC/$version"
++$sdk=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10'
++$sdkVersion=(Get-ChildItem (Join-Path $sdk Include) -Directory | Where-Object {Test-Path (Join-Path $_.FullName 'cppwinrt/winrt/Windows.Graphics.Capture.h')} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
++if(!$sdkVersion){throw 'Windows SDK with C++/WinRT capture headers is required.'}
++$output=[IO.Path]::GetFullPath($OutputDirectory)
++New-Item -ItemType Directory -Force $output | Out-Null
++$savedInclude=$env:INCLUDE;$savedLib=$env:LIB;$savedPath=$env:PATH
++try {
++  $env:INCLUDE="$msvc/include;$sdk/Include/$sdkVersion/ucrt;$sdk/Include/$sdkVersion/shared;$sdk/Include/$sdkVersion/um;$sdk/Include/$sdkVersion/winrt;$sdk/Include/$sdkVersion/cppwinrt"
++  $env:LIB="$msvc/lib/x64;$sdk/Lib/$sdkVersion/ucrt/x64;$sdk/Lib/$sdkVersion/um/x64"
++  $env:PATH="$msvc/bin/Hostx64/x64;$savedPath"
++  & "$msvc/bin/Hostx64/x64/cl.exe" /nologo /MT /O2 /std:c++20 /EHsc /W3 /DNOMINMAX /utf-8 "/Fo$output/compile-material-shaders.obj" "/Fe$output/compile-material-shaders.exe" "$PSScriptRoot/compile-material-shaders.cpp" /link d3dcompiler.lib
++  if($LASTEXITCODE){throw "MSVC material shader compiler build failed ($LASTEXITCODE)."}
++  & "$output/compile-material-shaders.exe" "$output/material-shader-bytecode.h"
++  if($LASTEXITCODE){throw "Material shader compilation failed ($LASTEXITCODE)."}
++  & "$msvc/bin/Hostx64/x64/cl.exe" /nologo /LD /MT /O2 /std:c++20 /EHsc /W3 /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_MEAN /Zc:__cplusplus /utf-8 "/I$output" "/Fo$output/material_engine.obj" "/Fe$output/LumeGlass.dll" "$PSScriptRoot/material_engine.cpp" /link user32.lib gdi32.lib comctl32.lib dwmapi.lib windowsapp.lib runtimeobject.lib "/IMPLIB:$output/LumeGlass.lib"
++  if($LASTEXITCODE){throw "MSVC material build failed ($LASTEXITCODE)."}
++  Copy-Item -LiteralPath "$PSScriptRoot/LumeGlass.NOTICE" -Destination "$output/LumeGlass.NOTICE"
++} finally {$env:INCLUDE=$savedInclude;$env:LIB=$savedLib;$env:PATH=$savedPath}
+diff --git a/src/platform/windows/material/build-material.ps1 b/src/platform/windows/material/build-material.ps1
+index c96390d..8a3a56d 100644
+--- a/src/platform/windows/material/build-material.ps1
++++ b/src/platform/windows/material/build-material.ps1
+@@ -1,13 +1,16 @@
+ param([Parameter(Mandatory=$true)][string]$OutputDirectory)
++# Windows 7 port: build the compatibility LumeGlass.dll stub instead of the
++# WinRT/DirectComposition material engine. The original build script is kept
++# beside this file as build-material.full.ps1.
+ $ErrorActionPreference='Stop'
+ $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+ $installation=& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+-if(!$installation){throw 'MSVC x64 Build Tools are required for the C++/WinRT material module.'}
++if(!$installation){throw 'MSVC x64 Build Tools are required for the Windows 7 material module.'}
+ $version=(Get-Content (Join-Path $installation 'VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt')).Trim()
+ $msvc=Join-Path $installation "VC/Tools/MSVC/$version"
+ $sdk=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10'
+-$sdkVersion=(Get-ChildItem (Join-Path $sdk Include) -Directory | Where-Object {Test-Path (Join-Path $_.FullName 'cppwinrt/winrt/Windows.Graphics.Capture.h')} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
+-if(!$sdkVersion){throw 'Windows SDK with C++/WinRT capture headers is required.'}
++$sdkVersion=(Get-ChildItem (Join-Path $sdk Include) -Directory | Where-Object {Test-Path (Join-Path $_.FullName 'um/Windows.h')} | Sort-Object {[version]$_.Name} -Descending | Select-Object -First 1).Name
++if(!$sdkVersion){throw 'Windows SDK is required.'}
+ $output=[IO.Path]::GetFullPath($OutputDirectory)
+ New-Item -ItemType Directory -Force $output | Out-Null
+ $savedInclude=$env:INCLUDE;$savedLib=$env:LIB;$savedPath=$env:PATH
+@@ -15,11 +18,7 @@ try {
+   $env:INCLUDE="$msvc/include;$sdk/Include/$sdkVersion/ucrt;$sdk/Include/$sdkVersion/shared;$sdk/Include/$sdkVersion/um;$sdk/Include/$sdkVersion/winrt;$sdk/Include/$sdkVersion/cppwinrt"
+   $env:LIB="$msvc/lib/x64;$sdk/Lib/$sdkVersion/ucrt/x64;$sdk/Lib/$sdkVersion/um/x64"
+   $env:PATH="$msvc/bin/Hostx64/x64;$savedPath"
+-  & "$msvc/bin/Hostx64/x64/cl.exe" /nologo /MT /O2 /std:c++20 /EHsc /W3 /DNOMINMAX /utf-8 "/Fo$output/compile-material-shaders.obj" "/Fe$output/compile-material-shaders.exe" "$PSScriptRoot/compile-material-shaders.cpp" /link d3dcompiler.lib
+-  if($LASTEXITCODE){throw "MSVC material shader compiler build failed ($LASTEXITCODE)."}
+-  & "$output/compile-material-shaders.exe" "$output/material-shader-bytecode.h"
+-  if($LASTEXITCODE){throw "Material shader compilation failed ($LASTEXITCODE)."}
+-  & "$msvc/bin/Hostx64/x64/cl.exe" /nologo /LD /MT /O2 /std:c++20 /EHsc /W3 /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_MEAN /Zc:__cplusplus /utf-8 "/I$output" "/Fo$output/material_engine.obj" "/Fe$output/LumeGlass.dll" "$PSScriptRoot/material_engine.cpp" /link user32.lib gdi32.lib comctl32.lib dwmapi.lib windowsapp.lib runtimeobject.lib "/IMPLIB:$output/LumeGlass.lib"
+-  if($LASTEXITCODE){throw "MSVC material build failed ($LASTEXITCODE)."}
++  & "$msvc/bin/Hostx64/x64/cl.exe" /nologo /LD /MT /O2 /std:c++17 /EHsc /W3 /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_MEAN "/I$PSScriptRoot" "/Fo$output/lume_glass_win7_stub.obj" "/Fe$output/LumeGlass.dll" "$PSScriptRoot/lume_glass_win7_stub.cpp" /link user32.lib
++  if($LASTEXITCODE){throw "Windows 7 material stub build failed ($LASTEXITCODE)."}
+   Copy-Item -LiteralPath "$PSScriptRoot/LumeGlass.NOTICE" -Destination "$output/LumeGlass.NOTICE"
+-} finally {$env:INCLUDE=$savedInclude;$env:LIB=$savedLib;$env:PATH=$savedPath}
++} finally {$env:INCLUDE=$savedInclude;$env:LIB=$savedLib;$env:PATH=$savedPath}
+\ No newline at end of file
+diff --git b/src/platform/windows/material/lume_glass_win7_stub.cpp b/src/platform/windows/material/lume_glass_win7_stub.cpp
+new file mode 100644
+index 0000000..d8f1a21
+--- /dev/null
++++ b/src/platform/windows/material/lume_glass_win7_stub.cpp
+@@ -0,0 +1,34 @@
++// Windows 7 fallback for LumeGlass.dll.
++//
++// The real material engine depends on WinRT Windows.Graphics.Capture,
++// DirectComposition and DXGI composition swap chains, none of which exist on
++// Windows 7. This stub keeps the versioned C ABI and reports that the glass
++// cannot be attached, which makes WidgetMaterialRuntime fall back to the
++// supported transparent / solid rendering path.
++#include "material_api.h"
++
++extern "C" {
++
++__declspec(dllexport) LumeMaterialHandle __cdecl LumeMaterialAttach(const LumeMaterialParameters*) {
++    return 0;
++}
++
++__declspec(dllexport) int __cdecl LumeMaterialUpdate(LumeMaterialHandle, const LumeMaterialParameters*) {
++    return 0;
++}
++
++__declspec(dllexport) void __cdecl LumeMaterialDetach(LumeMaterialHandle) {}
++
++__declspec(dllexport) int __cdecl LumeMaterialInspect(LumeMaterialHandle, LumeMaterialStatus* status) {
++    if (status && status->size >= sizeof(LumeMaterialStatus)) {
++        *status = {};
++        status->size = sizeof(LumeMaterialStatus);
++    }
++    return 0;
++}
++
++__declspec(dllexport) int __cdecl LumeMaterialSetStudioSettings(uint32_t, const LumeStudioSettings*) {
++    return 0;
++}
++
++}  // extern "C"
+\ No newline at end of file
+diff --git a/src/platform/windows/minimize_animation/CMakeLists.txt b/src/platform/windows/minimize_animation/CMakeLists.txt
+index c7fdd9a..a7c2d00 100644
+--- a/src/platform/windows/minimize_animation/CMakeLists.txt
++++ b/src/platform/windows/minimize_animation/CMakeLists.txt
+@@ -19,14 +19,16 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+ else()
+   set(LUME_MINIMIZE_BITS 32)
+ endif()
+-add_library(LumeMinimizeHook SHARED minimize_animation_hook.cpp minimize_animation_hook.def)
++add_library(LumeMinimizeHook SHARED minimize_animation_hook.cpp minimize_animation_hook.def
++  "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.cpp")
+ set_target_properties(LumeMinimizeHook PROPERTIES PREFIX "" OUTPUT_NAME "LumeMinimizeHook${LUME_MINIMIZE_BITS}"
+   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+-target_link_libraries(LumeMinimizeHook PRIVATE lume-minimize-animation-core user32 gdi32 dwmapi d2d1 shell32 advapi32 ole32 oleaut32 uuid)
+-add_executable(LumeMinimizeHost WIN32 minimize_animation_host.cpp dock_genie_renderer.cpp)
++target_link_libraries(LumeMinimizeHook PRIVATE lume-minimize-animation-core user32 gdi32 dwmapi d2d1 shell32 advapi32 ole32 oleaut32 uuid bcrypt)
++add_executable(LumeMinimizeHost WIN32 minimize_animation_host.cpp dock_genie_renderer.cpp
++  "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.cpp")
+ set_target_properties(LumeMinimizeHost PROPERTIES OUTPUT_NAME "LumeMinimizeHost${LUME_MINIMIZE_BITS}"
+   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+-target_link_libraries(LumeMinimizeHost PRIVATE lume-minimize-animation-core user32 d3d11 dxgi dcomp d3dcompiler dwmapi)
++target_link_libraries(LumeMinimizeHost PRIVATE lume-minimize-animation-core user32 d3d11 dxgi dcomp d3dcompiler dwmapi bcrypt)
+ add_dependencies(LumeMinimizeHost LumeMinimizeHook)
+ add_library(lume-minimize-animation-runtime STATIC minimize_animation_runtime.cpp)
+ target_link_libraries(lume-minimize-animation-runtime PUBLIC lume-minimize-animation-core PRIVATE user32)
+@@ -44,8 +46,16 @@ endif()
+ foreach(target LumeMinimizeHook LumeMinimizeHost lume-minimize-animation-runtime)
+   target_include_directories(${target} PUBLIC "${LUME_MINIMIZE_ROOT}")
+   target_compile_definitions(${target} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX
+-    WINVER=0x0A00 _WIN32_WINNT=0x0A00)
++    WINVER=0x0601 _WIN32_WINNT=0x0601)
+ endforeach()
++if(MSVC)
++  # Win7 port: the standalone Host/Hook binaries also go through the
++  # runtime-dispatch compatibility shim (DPI, DComp, WinRT).
++  foreach(target LumeMinimizeHook LumeMinimizeHost)
++    target_compile_definitions(${target} PRIVATE LUME_TARGET_WIN7=1)
++    target_compile_options(${target} PRIVATE "/FI${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.h")
++  endforeach()
++endif()
+ if(MINGW)
+   target_link_options(LumeMinimizeHook PRIVATE -static-libgcc -static-libstdc++ -static)
+   target_link_options(LumeMinimizeHost PRIVATE -static -municode)
+@@ -79,6 +89,8 @@ if(NOT LUME_MINIMIZE_STANDALONE)
+     DEPENDS build-minimize-hosts.ps1 CMakeLists.txt
+       minimize_animation_hook.cpp minimize_animation_hook.def minimize_animation_host.cpp
+       minimize_animation_ipc.h dock_genie_renderer.cpp dock_genie_renderer.h dock_genie_packet.h
++      "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.h"
++      "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.cpp"
+       "${LUME_MINIMIZE_ROOT}/platform/windows/lume_window_ids.h"
+       "${LUME_MINIMIZE_ROOT}/platform/windows/dock/dock_animation_targets.h"
+       "${LUME_MINIMIZE_ROOT}/platform/windows/dock/dock_slots.h" NOTICE.md SOURCES.md
+@@ -102,7 +114,7 @@ if(LUME_MINIMIZE_STANDALONE AND BUILD_TESTING)
+     "${LUME_MINIMIZE_ROOT}/tests/unit/minimize_animation_runtime_test.cpp")
+   target_link_libraries(lume-minimize-animation-runtime-test PRIVATE lume-minimize-animation-runtime dwmapi)
+   target_compile_definitions(lume-minimize-animation-runtime-test PRIVATE UNICODE _UNICODE
+-    WIN32_LEAN_AND_MEAN NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00)
++    WIN32_LEAN_AND_MEAN NOMINMAX WINVER=0x0601 _WIN32_WINNT=0x0601)
+   add_dependencies(lume-minimize-animation-runtime-test LumeMinimizeHost)
+   add_executable(lume-minimize-animation-session-test "${LUME_MINIMIZE_ROOT}/tests/unit/minimize_animation_session_test.cpp")
+   target_link_libraries(lume-minimize-animation-session-test PRIVATE lume-minimize-animation-session)
+diff --git a/src/platform/windows/minimize_animation/minimize_animation_runtime.cpp b/src/platform/windows/minimize_animation/minimize_animation_runtime.cpp
+index a726084..4785a38 100644
+--- a/src/platform/windows/minimize_animation/minimize_animation_runtime.cpp
++++ b/src/platform/windows/minimize_animation/minimize_animation_runtime.cpp
+@@ -1,4 +1,4 @@
+-#include "platform/windows/minimize_animation/minimize_animation_runtime.h"
++﻿#include "platform/windows/minimize_animation/minimize_animation_runtime.h"
+ #include "platform/windows/minimize_animation/minimize_animation_ipc.h"
+ #include <algorithm>
+ #include <filesystem>
+@@ -154,11 +154,8 @@ struct MinimizeAnimationRuntime::Impl {
+         auto* attributes=reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
+         if (!InitializeProcThreadAttributeList(attributes,1,0,&bytes))
+             return Fail(MinimizeAnimationError::StartProcess,GetLastError());
+-        if (!UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,
+-                                       &host->job,sizeof(host->job),nullptr,nullptr)) {
+-            const DWORD error=GetLastError();DeleteProcThreadAttributeList(attributes);
+-            return Fail(MinimizeAnimationError::StartProcess,error);
+-        }
++        const bool jobAssignedAtCreate=UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,
++        &host->job,sizeof(host->job),nullptr,nullptr)!=FALSE;
+         STARTUPINFOEXW si{};si.StartupInfo.cb=sizeof(si);si.lpAttributeList=attributes;
+         si.StartupInfo.dwFlags=STARTF_USESHOWWINDOW;si.StartupInfo.wShowWindow=SW_HIDE;
+         PROCESS_INFORMATION pi{};
+@@ -169,7 +166,9 @@ struct MinimizeAnimationRuntime::Impl {
+             nullptr,scope.directory.c_str(),&si.StartupInfo,&pi)!=FALSE;
+         const DWORD startError=GetLastError();DeleteProcThreadAttributeList(attributes);
+         if (!started) return Fail(MinimizeAnimationError::StartProcess,startError);
+-        host->process=pi.hProcess;
++        
++    if (!jobAssignedAtCreate && !AssignProcessToJobObject(host->job, pi.hProcess)) return Fail(MinimizeAnimationError::StartProcess, GetLastError());
++    host->process=pi.hProcess;
+         HANDLE waits[]={host->ready,host->process};
+         hosts.push_back(std::move(host));
+         const bool resumed=ResumeThread(pi.hThread)!=static_cast<DWORD>(-1);
+diff --git a/src/platform/windows/organizer/organizer_icon_client.cpp b/src/platform/windows/organizer/organizer_icon_client.cpp
+index 77def66..fa0bcab 100644
+--- a/src/platform/windows/organizer/organizer_icon_client.cpp
++++ b/src/platform/windows/organizer/organizer_icon_client.cpp
+@@ -1,4 +1,4 @@
+-#include "platform/windows/organizer/organizer_icon_client.h"
++﻿#include "platform/windows/organizer/organizer_icon_client.h"
+ #include "platform/windows/organizer/organizer_icons.h"
+ #include "platform/windows/organizer/organizer_icon_protocol.h"
+ #include "platform/windows/organizer/shell_open.h"
+@@ -152,11 +152,13 @@ struct OrganizerIconExtractor::Impl {
+         auto* attributes=reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
+         if(!InitializeProcThreadAttributeList(attributes,2,0,&bytes)){Stop();return false;}
+         if(!UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,inherited.data(),
+-            inherited.size()*sizeof(HANDLE),nullptr,nullptr)||
+-           !UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,&job.value,
+-            sizeof(HANDLE),nullptr,nullptr)){
++            inherited.size()*sizeof(HANDLE),nullptr,nullptr)){
+             DeleteProcThreadAttributeList(attributes);Stop();return false;
+         }
++        // PROC_THREAD_ATTRIBUTE_JOB_LIST exists only on Windows 10+. On Windows 7
++        // fall back to assigning the suspended child to the job after creation.
++        const bool jobAssignedAtCreate=UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,&job.value,
++            sizeof(HANDLE),nullptr,nullptr)!=FALSE;
+         STARTUPINFOEXW startup{};startup.StartupInfo.cb=sizeof(startup);startup.lpAttributeList=attributes;
+         startup.StartupInfo.dwFlags=STARTF_USESHOWWINDOW;startup.StartupInfo.wShowWindow=SW_HIDE;
+         std::wstring command=L"\""+executable+L"\"";
+@@ -167,6 +169,8 @@ struct OrganizerIconExtractor::Impl {
+             &startup.StartupInfo,&created)!=FALSE;
+         DeleteProcThreadAttributeList(attributes);
+         if(!started){Stop();return false;}
++        
++        if(!jobAssignedAtCreate&&!AssignProcessToJobObject(job.value,created.hProcess)){TerminateProcess(created.hProcess,1);Stop();return false;}
+         process.Reset(created.hProcess);Handle thread;thread.value=created.hThread;
+         pid=created.dwProcessId;counted=true;++hosts;
+         // JOB_LIST closes the crash window between creation and assignment.
+diff --git a/src/platform/windows/taskbar/CMakeLists.txt b/src/platform/windows/taskbar/CMakeLists.txt
+index 2728d9d..4c94849 100644
+--- a/src/platform/windows/taskbar/CMakeLists.txt
++++ b/src/platform/windows/taskbar/CMakeLists.txt
+@@ -2,7 +2,7 @@ add_library(lume-taskbar-windows STATIC
+   taskbar_payload.cpp taskbar_frameworks.cpp taskbar_core_process.cpp taskbar_port.cpp taskbar_visibility.cpp taskbar_watch.cpp taskbar_runtime.cpp taskbar_desktop_recovery.cpp)
+ target_include_directories(lume-taskbar-windows PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../../..")
+ target_compile_features(lume-taskbar-windows PUBLIC cxx_std_17)
+-target_compile_definitions(lume-taskbar-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-taskbar-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-taskbar-windows PUBLIC lume-taskbar-core lume-platform-windows PRIVATE user32 shell32 shlwapi bcrypt runtimeobject dwmapi)
+ if(COMMAND lume_enable_native_warnings)
+   lume_enable_native_warnings(lume-taskbar-windows)
+diff --git a/src/platform/windows/taskbar/taskbar_core_process.cpp b/src/platform/windows/taskbar/taskbar_core_process.cpp
+index 9fc8898..27f5622 100644
+--- a/src/platform/windows/taskbar/taskbar_core_process.cpp
++++ b/src/platform/windows/taskbar/taskbar_core_process.cpp
+@@ -1,4 +1,4 @@
+-#include "platform/windows/taskbar/taskbar_core_process.h"
++﻿#include "platform/windows/taskbar/taskbar_core_process.h"
+ #include "platform/windows/diagnostics/runtime_log.h"
+ #include "vendor/nlohmann/json.hpp"
+ #include <string>
+@@ -333,10 +333,8 @@ struct TaskbarCoreProcess::Impl {
+         if (!InitializeProcThreadAttributeList(attributes, 1, 0, &attributeBytes)) {
+             Close(); return Error::CoreStart;
+         }
+-        if (!UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST,
+-                                       &job, sizeof(job), nullptr, nullptr)) {
+-            DeleteProcThreadAttributeList(attributes); Close(); return Error::CoreStart;
+-        }
++        const bool jobAssignedAtCreate = UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST,
++        &job, sizeof(job), nullptr, nullptr) != FALSE;
+         STARTUPINFOEXW startup{}; startup.StartupInfo.cb = sizeof(startup);
+         startup.StartupInfo.dwFlags = STARTF_USESHOWWINDOW; startup.StartupInfo.wShowWindow = SW_HIDE;
+         startup.lpAttributeList = attributes;
+@@ -353,6 +351,8 @@ struct TaskbarCoreProcess::Impl {
+         if (!started) {
+             Close(); return Error::CoreStart;
+         }
++        
++        if (!jobAssignedAtCreate && !AssignProcessToJobObject(job, created.hProcess)) { TerminateProcess(created.hProcess, 1); CloseHandle(created.hThread); Close(); return Error::CoreStart; }
+         process = created.hProcess; pid = created.dwProcessId;
+         const bool resumed = ResumeThread(created.hThread) != static_cast<DWORD>(-1);
+         CloseHandle(created.hThread);
+diff --git a/src/platform/windows/weather/weather_backend.cpp b/src/platform/windows/weather/weather_backend.cpp
+index a23155b..246815f 100644
+--- a/src/platform/windows/weather/weather_backend.cpp
++++ b/src/platform/windows/weather/weather_backend.cpp
+@@ -1,4 +1,4 @@
+-#include "platform/windows/weather/weather_backend.h"
++﻿#include "platform/windows/weather/weather_backend.h"
+ #include "platform/windows/silent_privacy.h"
+ #include "platform/windows/weather/weather_http.h"
+ #include "platform/windows/weather/weather_timezone.h"
+@@ -193,7 +193,7 @@ std::vector<std::string> SystemCountries() {
+         if (std::find(countries.begin(), countries.end(), text) == countries.end()) countries.push_back(text);
+     };
+     wchar_t region[16]{};
+-    if (GetUserDefaultGeoName(region, static_cast<int>(std::size(region))) > 0) add(region);
++    if (LumeCompatGetUserDefaultGeoName(region, static_cast<int>(std::size(region))) > 0) add(region);
+     wchar_t locale[LOCALE_NAME_MAX_LENGTH]{};
+     if (GetUserDefaultLocaleName(locale, LOCALE_NAME_MAX_LENGTH) > 0) {
+         const std::wstring_view name(locale);
+diff --git a/src/tests/unit/CMakeLists.txt b/src/tests/unit/CMakeLists.txt
+index 00ba949..59cce2a 100644
+--- a/src/tests/unit/CMakeLists.txt
++++ b/src/tests/unit/CMakeLists.txt
+@@ -13,7 +13,7 @@ add_test(NAME lume-control-center-worker-test COMMAND lume-control-center-worker
+ set_tests_properties(lume-control-center-worker-test PROPERTIES TIMEOUT 15)
+ add_executable(lume-control-center-native-test control_center_native_test.cpp)
+ target_link_libraries(lume-control-center-native-test PRIVATE lume-control-center)
+-target_compile_definitions(lume-control-center-native-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-control-center-native-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ set_target_properties(lume-control-center-native-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-control-center-native-test)
+ add_test(NAME lume-control-center-native-test COMMAND lume-control-center-native-test)
+@@ -171,7 +171,7 @@ add_test(NAME lume-music-lyrics-test COMMAND lume-music-lyrics-test)
+ foreach(probe IN ITEMS library library_session library_worker library_protocol metadata online_lyrics online_provider online_session desktop_controls desktop_session provider_credential_lease)
+   add_executable(lume-music-${probe}-test music_${probe}_test.cpp)
+   target_compile_definitions(lume-music-${probe}-test PRIVATE
+-    UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++    UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   if(probe STREQUAL "desktop_controls")
+     # The probe includes the implementation to exercise its private event mailbox.
+     target_link_libraries(lume-music-${probe}-test PRIVATE lume-widget-window
+@@ -282,21 +282,21 @@ lume_enable_native_warnings(lume-desktop-icons-store-test)
+ add_test(NAME lume-desktop-icons-store-test COMMAND lume-desktop-icons-store-test)
+ 
+ add_executable(lume-desktop-icons-windows-test desktop_icons_windows_test.cpp)
+-target_compile_definitions(lume-desktop-icons-windows-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-icons-windows-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-icons-windows-test PRIVATE lume-desktop-icons-windows user32 comctl32 ole32)
+ lume_enable_native_warnings(lume-desktop-icons-windows-test)
+ add_test(NAME lume-desktop-icons-windows-test COMMAND lume-desktop-icons-windows-test)
+ set_tests_properties(lume-desktop-icons-windows-test PROPERTIES RUN_SERIAL TRUE TIMEOUT 20)
+ 
+ add_executable(lume-desktop-icons-runtime-test desktop_icons_runtime_test.cpp)
+-target_compile_definitions(lume-desktop-icons-runtime-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-icons-runtime-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-icons-runtime-test PRIVATE lume-desktop-icons-windows user32 comctl32 ole32 psapi)
+ lume_enable_native_warnings(lume-desktop-icons-runtime-test)
+ add_test(NAME lume-desktop-icons-runtime-test COMMAND lume-desktop-icons-runtime-test)
+ set_tests_properties(lume-desktop-icons-runtime-test PROPERTIES RUN_SERIAL TRUE TIMEOUT 60)
+ 
+ add_executable(lume-desktop-icons-session-test desktop_icons_session_test.cpp)
+-target_compile_definitions(lume-desktop-icons-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-icons-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-icons-session-test PRIVATE lume-desktop-icons-session user32 comctl32 ole32)
+ lume_enable_native_warnings(lume-desktop-icons-session-test)
+ add_test(NAME lume-desktop-icons-session-test COMMAND lume-desktop-icons-session-test)
+@@ -309,7 +309,7 @@ if(MINGW)
+ endif()
+ 
+ add_executable(lume-desktop-icons-manager-test desktop_icons_manager_test.cpp)
+-target_compile_definitions(lume-desktop-icons-manager-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-icons-manager-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-icons-manager-test PRIVATE lume-desktop-application comctl32)
+ set_target_properties(lume-desktop-icons-manager-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -335,13 +335,13 @@ add_test(NAME lume-organizer-motion-test COMMAND lume-organizer-motion-test)
+ add_executable(lume-organizer-drop-target-test organizer_drop_target_test.cpp)
+ target_include_directories(lume-organizer-drop-target-test PRIVATE "${PROJECT_SOURCE_DIR}")
+ target_link_libraries(lume-organizer-drop-target-test PRIVATE user32 shell32 ole32 uuid)
+-target_compile_definitions(lume-organizer-drop-target-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-organizer-drop-target-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ lume_enable_native_warnings(lume-organizer-drop-target-test)
+ add_test(NAME lume-organizer-drop-target-test COMMAND lume-organizer-drop-target-test)
+ set_tests_properties(lume-organizer-drop-target-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-widget-menu-native-test widget_menu_native_test.cpp)
+-target_compile_definitions(lume-widget-menu-native-test PRIVATE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-menu-native-test PRIVATE _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_include_directories(lume-widget-menu-native-test PRIVATE "${PROJECT_SOURCE_DIR}")
+ target_link_libraries(lume-widget-menu-native-test PRIVATE lume-widget-ui)
+ target_compile_definitions(lume-widget-menu-native-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+@@ -350,14 +350,14 @@ add_test(NAME lume-widget-menu-native-test COMMAND lume-widget-menu-native-test)
+ 
+ add_executable(lume-widget-menu-font-test widget_menu_font_test.cpp)
+ target_include_directories(lume-widget-menu-font-test PRIVATE "${PROJECT_SOURCE_DIR}")
+-target_compile_definitions(lume-widget-menu-font-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-menu-font-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-menu-font-test PRIVATE lume-widget-ui gdiplus dwmapi user32 gdi32)
+ lume_enable_native_warnings(lume-widget-menu-font-test)
+ add_test(NAME lume-widget-menu-font-test COMMAND lume-widget-menu-font-test)
+ 
+ add_executable(lume-widget-typography-test widget_typography_test.cpp)
+ target_include_directories(lume-widget-typography-test PRIVATE "${PROJECT_SOURCE_DIR}")
+-target_compile_definitions(lume-widget-typography-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-typography-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-typography-test PRIVATE lume-widget-ui dwrite ole32)
+ lume_enable_native_warnings(lume-widget-typography-test)
+ add_test(NAME lume-widget-typography-test COMMAND lume-widget-typography-test)
+@@ -365,7 +365,7 @@ add_test(NAME lume-widget-typography-test COMMAND lume-widget-typography-test)
+ foreach(item IN ITEMS text edit tooltip)
+   add_executable(lume-direct-write-${item}-test direct_write_${item}_test.cpp)
+   target_link_libraries(lume-direct-write-${item}-test PRIVATE lume-widget-ui)
+-  target_compile_definitions(lume-direct-write-${item}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-direct-write-${item}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   lume_enable_native_warnings(lume-direct-write-${item}-test)
+   add_test(NAME lume-direct-write-${item}-test COMMAND lume-direct-write-${item}-test)
+ endforeach()
+@@ -386,7 +386,7 @@ add_test(NAME lume-organizer-model-test COMMAND lume-organizer-model-test)
+ 
+ add_executable(lume-organizer-session-test organizer_session_test.cpp)
+ add_executable(lume-organizer-desktop-test organizer_desktop_test.cpp)
+-target_compile_definitions(lume-organizer-desktop-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-organizer-desktop-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-organizer-desktop-test PRIVATE lume-organizer-session shell32 ole32 uuid)
+ set_target_properties(lume-organizer-desktop-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-organizer-desktop-test)
+@@ -419,7 +419,7 @@ lume_enable_native_warnings(lume-organizer-icon-fixture)
+ lume_enable_native_warnings(lume-organizer-icon-host-test)
+ add_test(NAME lume-organizer-icon-host-test COMMAND lume-organizer-icon-host-test)
+ set_tests_properties(lume-organizer-icon-host-test PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
+-target_compile_definitions(lume-organizer-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-organizer-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-organizer-session-test PRIVATE lume-organizer-session)
+ set_target_properties(lume-organizer-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -442,7 +442,7 @@ set_tests_properties(lume-organizer-delete-confirmation-test PROPERTIES TIMEOUT
+ add_test(NAME lume-organizer-large-collection-test COMMAND lume-organizer-session-test --large-collection)
+ set_tests_properties(lume-organizer-large-collection-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+ add_executable(lume-organizer-collapse-test organizer_collapse_test.cpp)
+-target_compile_definitions(lume-organizer-collapse-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-organizer-collapse-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-organizer-collapse-test PRIVATE lume-organizer-session)
+ set_target_properties(lume-organizer-collapse-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-organizer-collapse-test)
+@@ -451,7 +451,7 @@ add_test(NAME lume-organizer-collapse-test COMMAND lume-organizer-collapse-test)
+ set_tests_properties(lume-organizer-collapse-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-desktop-organizer-test desktop_organizer_test.cpp)
+-target_compile_definitions(lume-desktop-organizer-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-organizer-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-organizer-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-organizer-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -469,7 +469,7 @@ set_tests_properties(lume-desktop-organizer-instances-merged-test lume-desktop-o
+     PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-weather-session-test weather_session_test.cpp)
+-target_compile_definitions(lume-weather-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-weather-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-weather-session-test PRIVATE lume-weather-session lume-performance-session lume-almanac-session ole32)
+ set_target_properties(lume-weather-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-weather-session-test lume-material-dll)
+@@ -481,7 +481,7 @@ add_test(NAME lume-weather-session-test COMMAND lume-weather-session-test)
+ set_tests_properties(lume-weather-session-test PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-desktop-weather-test desktop_weather_test.cpp)
+-target_compile_definitions(lume-desktop-weather-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-weather-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-weather-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-weather-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -552,7 +552,7 @@ lume_enable_native_warnings(lume-weather-timezone-test)
+ add_test(NAME lume-weather-timezone-test COMMAND lume-weather-timezone-test)
+ 
+ add_executable(lume-weather-http-test weather_http_test.cpp)
+-target_compile_definitions(lume-weather-http-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-weather-http-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-weather-http-test PRIVATE lume-weather-runtime ws2_32)
+ if(MINGW)
+   target_link_options(lume-weather-http-test PRIVATE -static)
+@@ -603,7 +603,7 @@ lume_enable_native_warnings(lume-performance-view-test)
+ add_test(NAME lume-performance-view-test COMMAND lume-performance-view-test)
+ 
+ add_executable(lume-performance-session-test performance_session_test.cpp)
+-target_compile_definitions(lume-performance-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-performance-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-performance-session-test PRIVATE lume-performance-session ole32)
+ set_target_properties(lume-performance-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-performance-session-test lume-material-dll)
+@@ -615,7 +615,7 @@ add_test(NAME lume-performance-session-test COMMAND lume-performance-session-tes
+ set_tests_properties(lume-performance-session-test PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-spectrum-capture-test spectrum_capture_test.cpp)
+-target_compile_definitions(lume-spectrum-capture-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-spectrum-capture-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-spectrum-capture-test PRIVATE lume-core ole32 uuid)
+ set_target_properties(lume-spectrum-capture-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-spectrum-capture-test)
+@@ -623,7 +623,7 @@ add_test(NAME lume-spectrum-capture-test COMMAND lume-spectrum-capture-test)
+ set_tests_properties(lume-spectrum-capture-test PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-spectrum-session-test spectrum_session_test.cpp)
+-target_compile_definitions(lume-spectrum-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-spectrum-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-spectrum-session-test PRIVATE lume-spectrum-session ole32 windowscodecs)
+ set_target_properties(lume-spectrum-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-spectrum-session-test lume-material-dll)
+@@ -686,7 +686,7 @@ add_test(NAME lume-reminder-ledger-test COMMAND lume-reminder-ledger-test)
+ foreach(item IN ITEMS local_reminder_runtime reminder_presenter)
+   add_executable(lume-${item}-test ${item}_test.cpp)
+   target_link_libraries(lume-${item}-test PRIVATE lume-native-reminder)
+-  target_compile_definitions(lume-${item}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-${item}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   if(MINGW)
+     target_link_options(lume-${item}-test PRIVATE -static)
+   endif()
+@@ -697,7 +697,7 @@ endforeach()
+ foreach(item IN ITEMS editor window session)
+   add_executable(lume-calendar-todo-${item}-test calendar_todo_${item}_test.cpp)
+   target_link_libraries(lume-calendar-todo-${item}-test PRIVATE lume-calendar-session)
+-  target_compile_definitions(lume-calendar-todo-${item}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-calendar-todo-${item}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   set_target_properties(lume-calendar-todo-${item}-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+   if(MINGW)
+     target_link_options(lume-calendar-todo-${item}-test PRIVATE -static)
+@@ -708,7 +708,7 @@ foreach(item IN ITEMS editor window session)
+ endforeach()
+ add_executable(lume-todo-sheet-native-test todo_sheet_native_test.cpp)
+ target_link_libraries(lume-todo-sheet-native-test PRIVATE lume-calendar-session)
+-target_compile_definitions(lume-todo-sheet-native-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-todo-sheet-native-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ set_target_properties(lume-todo-sheet-native-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-todo-sheet-native-test)
+ add_test(NAME lume-todo-sheet-native-test COMMAND lume-todo-sheet-native-test)
+@@ -724,12 +724,12 @@ foreach(item IN ITEMS draft form_layout render)
+ endforeach()
+ add_executable(lume-calendar-todo-text-test calendar_todo_text_test.cpp)
+ target_link_libraries(lume-calendar-todo-text-test PRIVATE lume-native-calendar)
+-target_compile_definitions(lume-calendar-todo-text-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-calendar-todo-text-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ lume_enable_native_warnings(lume-calendar-todo-text-test)
+ add_test(NAME lume-calendar-todo-text-test COMMAND lume-calendar-todo-text-test)
+ add_executable(lume-calendar-todo-material-test calendar_todo_material_test.cpp)
+ target_link_libraries(lume-calendar-todo-material-test PRIVATE lume-native-calendar dwmapi)
+-target_compile_definitions(lume-calendar-todo-material-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-calendar-todo-material-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ set_target_properties(lume-calendar-todo-material-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+   target_link_options(lume-calendar-todo-material-test PRIVATE -static)
+@@ -803,7 +803,7 @@ lume_enable_native_warnings(lume-widget-service-test)
+ add_test(NAME lume-widget-service-test COMMAND lume-widget-service-test)
+ 
+ add_executable(lume-clock-interaction-test clock_interaction_test.cpp)
+-target_compile_definitions(lume-clock-interaction-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-clock-interaction-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-clock-interaction-test PRIVATE lume-native-clock lume-platform-windows lume-core)
+ set_target_properties(lume-clock-interaction-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -841,7 +841,7 @@ lume_enable_native_warnings(lume-calendar-layout-test)
+ add_test(NAME lume-calendar-layout-test COMMAND lume-calendar-layout-test)
+ 
+ add_executable(lume-native-calendar-window-test native_calendar_window_test.cpp)
+-target_compile_definitions(lume-native-calendar-window-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-native-calendar-window-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-native-calendar-window-test PRIVATE lume-native-calendar)
+ set_target_properties(lume-native-calendar-window-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -883,7 +883,7 @@ lume_enable_native_warnings(lume-calendar-preferences-file-test)
+ add_test(NAME lume-calendar-preferences-file-test COMMAND lume-calendar-preferences-file-test)
+ 
+ add_executable(lume-calendar-session-test calendar_session_test.cpp)
+-target_compile_definitions(lume-calendar-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-calendar-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-calendar-session-test PRIVATE lume-calendar-session)
+ set_target_properties(lume-calendar-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -935,7 +935,7 @@ lume_enable_native_warnings(lume-shell-activation-test)
+ add_test(NAME lume-shell-activation-test COMMAND lume-shell-activation-test)
+ set_tests_properties(lume-shell-activation-test PROPERTIES TIMEOUT 15 RUN_SERIAL TRUE)
+ add_executable(lume-application-tray-menu-test application_tray_menu_test.cpp)
+-target_compile_definitions(lume-application-tray-menu-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-application-tray-menu-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-application-tray-menu-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-application-tray-menu-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -945,7 +945,7 @@ lume_enable_native_warnings(lume-application-tray-menu-test)
+ add_test(NAME lume-application-tray-menu-test COMMAND lume-application-tray-menu-test)
+ set_tests_properties(lume-application-tray-menu-test PROPERTIES TIMEOUT 15 RUN_SERIAL TRUE LABELS "isolated;tray;window-policy")
+ add_executable(lume-desktop-performance-test desktop_performance_test.cpp)
+-target_compile_definitions(lume-desktop-performance-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-performance-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-performance-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-performance-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -996,7 +996,7 @@ endif()
+ lume_enable_native_warnings(lume-material-capture-compatibility-test)
+ add_test(NAME lume-material-capture-compatibility-test COMMAND lume-material-capture-compatibility-test)
+ set_tests_properties(lume-material-capture-compatibility-test PROPERTIES TIMEOUT 10)
+-target_compile_definitions(lume-desktop-reminder-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-reminder-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-reminder-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-reminder-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1006,7 +1006,7 @@ lume_enable_native_warnings(lume-desktop-reminder-test)
+ add_dependencies(lume-desktop-reminder-test lume-ui-assets lume-material-dll)
+ add_test(NAME lume-desktop-reminder-test COMMAND lume-desktop-reminder-test)
+ set_tests_properties(lume-desktop-reminder-test PROPERTIES TIMEOUT 40 RUN_SERIAL TRUE)
+-target_compile_definitions(lume-desktop-application-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-application-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-application-test PRIVATE lume-desktop-application psapi)
+ set_target_properties(lume-desktop-application-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1198,7 +1198,7 @@ set_tests_properties(lume-webview-page-window-test PROPERTIES TIMEOUT 25 RUN_SER
+ 
+ add_executable(lume-webview-wallpaper-interaction-test webview_wallpaper_interaction_test.cpp)
+ target_compile_definitions(lume-webview-wallpaper-interaction-test PRIVATE
+-  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-webview-wallpaper-interaction-test PRIVATE
+   lume-page-window lume-core ole32 shell32 uuid user32 comctl32)
+ set_target_properties(lume-webview-wallpaper-interaction-test PROPERTIES
+@@ -1214,7 +1214,7 @@ set_tests_properties(lume-webview-wallpaper-interaction-test PROPERTIES
+   LABELS "webview2;interactive;ole")
+ 
+ add_executable(lume-native-clock-window-test native_clock_window_test.cpp)
+-target_compile_definitions(lume-native-clock-window-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-native-clock-window-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-native-clock-window-test PRIVATE lume-native-clock lume-native-calendar lume-widget-ui lume-core)
+ set_target_properties(lume-native-clock-window-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1226,7 +1226,7 @@ add_test(NAME lume-native-clock-window-test COMMAND lume-native-clock-window-tes
+ set_tests_properties(lume-native-clock-window-test PROPERTIES TIMEOUT 25 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-clock-application-lifecycle-test clock_application_lifecycle_test.cpp)
+-target_compile_definitions(lume-clock-application-lifecycle-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-clock-application-lifecycle-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-clock-application-lifecycle-test PRIVATE lume-native-clock lume-page-window lume-core)
+ set_target_properties(lume-clock-application-lifecycle-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1241,7 +1241,7 @@ set_tests_properties(lume-clock-application-lifecycle-test PROPERTIES TIMEOUT 45
+ add_executable(lume-music-resource-probe EXCLUDE_FROM_ALL
+   music_resource_probe.cpp ../../apps/shell/music_session.cpp)
+ target_compile_definitions(lume-music-resource-probe PRIVATE
+-  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ # Compile MusicSession directly: no DesktopApplication or manager WebView.
+ target_link_libraries(lume-music-resource-probe PRIVATE
+   lume-music-host-client lume-music-local lume-music-desktop-session psapi ole32 shell32)
+@@ -1253,7 +1253,7 @@ endif()
+ lume_enable_native_warnings(lume-music-resource-probe)
+ 
+ add_executable(lume-widget-resource-probe EXCLUDE_FROM_ALL widget_resource_probe.cpp process_memory_snapshot.cpp)
+-target_compile_definitions(lume-widget-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-resource-probe PRIVATE lume-weather-session lume-almanac-session lume-performance-session lume-organizer-session psapi ole32)
+ set_target_properties(lume-widget-resource-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1263,7 +1263,7 @@ lume_enable_native_warnings(lume-widget-resource-probe)
+ add_dependencies(lume-widget-resource-probe lume-material-dll)
+ 
+ add_executable(lume-clock-resource-probe EXCLUDE_FROM_ALL clock_resource_probe.cpp process_memory_snapshot.cpp)
+-target_compile_definitions(lume-clock-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-clock-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-clock-resource-probe PRIVATE lume-native-clock lume-page-window lume-core psapi)
+ set_target_properties(lume-clock-resource-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1276,7 +1276,7 @@ add_dependencies(lume-clock-resource-probe lume-ui-assets)
+ # the real DesktopApplication with isolated paths and disabled system effects.
+ add_executable(lume-product-resource-probe EXCLUDE_FROM_ALL
+   product_resource_probe.cpp process_memory_snapshot.cpp)
+-target_compile_definitions(lume-product-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-product-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-product-resource-probe PRIVATE lume-desktop-application psapi)
+ set_target_properties(lume-product-resource-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-product-resource-probe lume-ui-assets lume-material-dll)
+@@ -1309,7 +1309,7 @@ add_test(NAME lume-calendar-antialias-test COMMAND lume-calendar-antialias-test)
+ 
+ add_executable(lume-calendar-resource-probe EXCLUDE_FROM_ALL
+   calendar_resource_probe.cpp process_memory_snapshot.cpp)
+-target_compile_definitions(lume-calendar-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-calendar-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-calendar-resource-probe PRIVATE lume-native-calendar psapi)
+ set_target_properties(lume-calendar-resource-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1319,7 +1319,7 @@ lume_enable_native_warnings(lume-calendar-resource-probe)
+ 
+ add_executable(lume-calendar-todo-resource-probe EXCLUDE_FROM_ALL
+   calendar_todo_resource_probe.cpp process_memory_snapshot.cpp)
+-target_compile_definitions(lume-calendar-todo-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-calendar-todo-resource-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-calendar-todo-resource-probe PRIVATE lume-calendar-session psapi)
+ set_target_properties(lume-calendar-todo-resource-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1331,7 +1331,7 @@ lume_enable_native_warnings(lume-calendar-todo-resource-probe)
+ add_executable(lume-widget-canvas-test widget_canvas_test.cpp)
+ add_executable(lume-almanac-view-test almanac_view_test.cpp)
+ add_executable(lume-today-todo-session-test today_todo_session_test.cpp)
+-target_compile_definitions(lume-today-todo-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00 TODO_TEST_ARTIFACT_ROOT="${CMAKE_SOURCE_DIR}/../build-artifacts/native-rebuild/verification/today-todo")
++target_compile_definitions(lume-today-todo-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601 TODO_TEST_ARTIFACT_ROOT="${CMAKE_SOURCE_DIR}/../build-artifacts/native-rebuild/verification/today-todo")
+ target_link_libraries(lume-today-todo-session-test PRIVATE lume-today-todo-session lume-calendar-session ole32 gdi32)
+ set_target_properties(lume-today-todo-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-today-todo-session-test lume-material-dll)
+@@ -1340,7 +1340,7 @@ add_test(NAME lume-today-todo-session-test COMMAND lume-today-todo-session-test)
+ set_tests_properties(lume-today-todo-session-test PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-desktop-today-todo-test desktop_today_todo_test.cpp)
+-target_compile_definitions(lume-desktop-today-todo-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-today-todo-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-today-todo-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-today-todo-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-desktop-today-todo-test lume-ui-assets lume-material-dll)
+@@ -1386,13 +1386,13 @@ add_test(NAME lume-widget-canvas-test COMMAND lume-widget-canvas-test)
+ 
+ add_executable(lume-native-widget-window-test native_widget_window_test.cpp)
+ add_executable(lume-widget-display-restore-test widget_display_restore_test.cpp)
+-target_compile_definitions(lume-widget-display-restore-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-display-restore-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-display-restore-test PRIVATE lume-widget-window ole32)
+ set_target_properties(lume-widget-display-restore-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-widget-display-restore-test)
+ add_test(NAME lume-widget-display-restore-test COMMAND lume-widget-display-restore-test)
+ set_tests_properties(lume-widget-display-restore-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+-target_compile_definitions(lume-native-widget-window-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-native-widget-window-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-native-widget-window-test PRIVATE lume-widget-window ole32)
+ set_target_properties(lume-native-widget-window-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-native-widget-window-test lume-material-dll)
+@@ -1410,7 +1410,7 @@ add_test(NAME lume-native-widget-desktop-level-test COMMAND lume-native-widget-w
+ set_tests_properties(lume-native-widget-desktop-level-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-widget-layer-stress-test widget_layer_stress_test.cpp)
+-target_compile_definitions(lume-widget-layer-stress-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-layer-stress-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-layer-stress-test PRIVATE lume-widget-window lume-native-calendar lume-native-clock lume-weather-session ole32)
+ set_target_properties(lume-widget-layer-stress-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-widget-layer-stress-test lume-material-dll)
+@@ -1424,7 +1424,7 @@ set_tests_properties(lume-widget-layer-stress-test PROPERTIES TIMEOUT 60 RUN_SER
+ # Explicit visual probe: fixed inputs reach production painters. No service or
+ # test-only dependency is shipped, and capture does not run in normal ctest.
+ add_executable(lume-widget-foreground-capture EXCLUDE_FROM_ALL widget_foreground_capture.cpp)
+-target_compile_definitions(lume-widget-foreground-capture PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-foreground-capture PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-widget-foreground-capture PRIVATE lume-almanac-view lume-performance-view lume-organizer-view ole32)
+ set_target_properties(lume-widget-foreground-capture PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1465,7 +1465,7 @@ lume_enable_native_warnings(lume-material-studio-shader-test)
+ add_test(NAME lume-material-studio-shader-test COMMAND lume-material-studio-shader-test)
+ set_tests_properties(lume-material-studio-shader-test PROPERTIES TIMEOUT 30)
+ add_executable(lume-desktop-almanac-test desktop_almanac_test.cpp)
+-target_compile_definitions(lume-desktop-almanac-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-almanac-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-almanac-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-almanac-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -1516,7 +1516,7 @@ lume_enable_native_warnings(lume-window-ids-test)
+ add_test(NAME lume-window-ids-test COMMAND lume-window-ids-test)
+ 
+ add_executable(lume-widget-session-common-test widget_session_common_test.cpp)
+-target_compile_definitions(lume-widget-session-common-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-widget-session-common-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_include_directories(lume-widget-session-common-test PRIVATE ${PROJECT_SOURCE_DIR})
+ target_link_libraries(lume-widget-session-common-test PRIVATE lume-core user32)
+ lume_enable_native_warnings(lume-widget-session-common-test)
+@@ -1530,7 +1530,7 @@ lume_enable_native_warnings(lume-diagnostic-operations-test)
+ add_test(NAME lume-diagnostic-operations-test COMMAND lume-diagnostic-operations-test)
+ 
+ add_executable(lume-diagnostic-report-test diagnostic_report_test.cpp)
+-target_compile_definitions(lume-diagnostic-report-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-diagnostic-report-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_include_directories(lume-diagnostic-report-test PRIVATE ${PROJECT_SOURCE_DIR})
+ target_link_libraries(lume-diagnostic-report-test PRIVATE lume-diagnostic-report)
+ lume_enable_native_warnings(lume-diagnostic-report-test)
+@@ -1539,7 +1539,7 @@ add_test(NAME lume-diagnostic-report-test COMMAND lume-diagnostic-report-test)
+ foreach(check IN ITEMS sampler history monitor)
+   add_executable(lume-wallpaper-resource-${check}-test wallpaper_resource_${check}_test.cpp)
+   target_link_libraries(lume-wallpaper-resource-${check}-test PRIVATE lume-wallpaper-diagnostics)
+-  target_compile_definitions(lume-wallpaper-resource-${check}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-wallpaper-resource-${check}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   lume_enable_native_warnings(lume-wallpaper-resource-${check}-test)
+   add_test(NAME lume-wallpaper-resource-${check}-test COMMAND lume-wallpaper-resource-${check}-test)
+   set_tests_properties(lume-wallpaper-resource-${check}-test PROPERTIES TIMEOUT 30)
+@@ -1582,7 +1582,7 @@ target_compile_options(lume-control-center-probe PRIVATE /utf-8)
+ 
+ # Developer aid: writes a contact sheet of every time-widget style. Not a test.
+ add_executable(lume-clock-render-demo EXCLUDE_FROM_ALL clock_render_demo.cpp)
+-target_compile_definitions(lume-clock-render-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-clock-render-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-clock-render-demo PRIVATE lume-native-clock lume-core windowscodecs ole32)
+ set_target_properties(lume-clock-render-demo PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-clock-render-demo)
+@@ -1590,13 +1590,13 @@ add_dependencies(lume-clock-render-demo lume-ui-assets)
+ 
+ # Developer aid: writes a contact sheet of one calendar theme at several sizes. Not a test.
+ add_executable(lume-calendar-render-demo EXCLUDE_FROM_ALL calendar_render_demo.cpp)
+-target_compile_definitions(lume-calendar-render-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-calendar-render-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-calendar-render-demo PRIVATE lume-native-calendar lume-core windowscodecs ole32)
+ set_target_properties(lume-calendar-render-demo PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-calendar-render-demo)
+ 
+ add_executable(lume-timer-widgets-test timer_widgets_test.cpp)
+-target_compile_definitions(lume-timer-widgets-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-timer-widgets-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-timer-widgets-test PRIVATE lume-pomodoro-session lume-countdown-session ole32)
+ set_target_properties(lume-timer-widgets-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-timer-widgets-test lume-material-dll)
+@@ -1608,7 +1608,7 @@ add_test(NAME lume-timer-widgets-test COMMAND lume-timer-widgets-test)
+ set_tests_properties(lume-timer-widgets-test PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-moments-test moments_test.cpp)
+-target_compile_definitions(lume-moments-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-moments-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-moments-test PRIVATE lume-moments-session ole32)
+ set_target_properties(lume-moments-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-moments-test lume-material-dll)
+@@ -1620,7 +1620,7 @@ add_test(NAME lume-moments-test COMMAND lume-moments-test)
+ set_tests_properties(lume-moments-test PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+ 
+ add_executable(lume-organizer-drag-target-test organizer_drag_target_test.cpp)
+-target_compile_definitions(lume-organizer-drag-target-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-organizer-drag-target-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-organizer-drag-target-test PRIVATE lume-organizer-view ole32 shell32)
+ set_target_properties(lume-organizer-drag-target-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MSVC)
+diff --git a/src/tests/unit/dock_tests.cmake b/src/tests/unit/dock_tests.cmake
+index 8c76c05..3ed7871 100644
+--- a/src/tests/unit/dock_tests.cmake
++++ b/src/tests/unit/dock_tests.cmake
+@@ -1,6 +1,6 @@
+ foreach(name model window reflection interaction)
+   add_executable(lume-dock-${name}-test dock_${name}_test.cpp)
+-  target_compile_definitions(lume-dock-${name}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-dock-${name}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   target_link_libraries(lume-dock-${name}-test PRIVATE lume-dock-runtime ole32)
+   set_target_properties(lume-dock-${name}-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+   lume_enable_native_warnings(lume-dock-${name}-test)
+@@ -8,7 +8,7 @@ foreach(name model window reflection interaction)
+   set_tests_properties(lume-dock-${name}-test PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+ endforeach()
+ add_executable(lume-dock-snapshot-cache-test dock_snapshot_cache_test.cpp)
+-target_compile_definitions(lume-dock-snapshot-cache-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-snapshot-cache-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-snapshot-cache-test PRIVATE lume-dock-runtime ole32)
+ set_target_properties(lume-dock-snapshot-cache-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dock-snapshot-cache-test)
+@@ -23,7 +23,7 @@ lume_enable_native_warnings(lume-window-layer-policy-test)
+ add_test(NAME lume-window-layer-policy-test COMMAND lume-window-layer-policy-test)
+ set_tests_properties(lume-window-layer-policy-test PROPERTIES TIMEOUT 20 RUN_SERIAL TRUE LABELS "isolated;window-policy")
+ add_executable(lume-dock-context-menu-test dock_context_menu_test.cpp)
+-target_compile_definitions(lume-dock-context-menu-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-context-menu-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-context-menu-test PRIVATE lume-dock-session ole32)
+ set_target_properties(lume-dock-context-menu-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dock-context-menu-test)
+@@ -31,7 +31,7 @@ add_dependencies(lume-dock-context-menu-test lume-material-dll LumeIconHost)
+ add_test(NAME lume-dock-context-menu-test COMMAND lume-dock-context-menu-test)
+ set_tests_properties(lume-dock-context-menu-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE LABELS "isolated;dock")
+ add_executable(lume-desktop-dock-settings-test desktop_dock_settings_test.cpp)
+-target_compile_definitions(lume-desktop-dock-settings-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-dock-settings-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-dock-settings-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-dock-settings-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-desktop-dock-settings-test)
+@@ -45,7 +45,7 @@ set_tests_properties(lume-launchpad-diagnostics-test PROPERTIES TIMEOUT 30 RUN_S
+ add_dependencies(lume-dock-window-test lume-material-dll)
+ add_dependencies(lume-dock-interaction-test lume-material-dll)
+ add_executable(lume-dock-application-layer-test dock_application_layer_test.cpp)
+-target_compile_definitions(lume-dock-application-layer-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-application-layer-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-application-layer-test PRIVATE lume-dock-runtime ole32)
+ set_target_properties(lume-dock-application-layer-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dock-application-layer-test)
+@@ -61,14 +61,14 @@ add_dependencies(lume-launchpad-collection-test lume-material-dll)
+ add_test(NAME lume-launchpad-collection-test COMMAND lume-launchpad-collection-test)
+ set_tests_properties(lume-launchpad-collection-test PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
+ add_executable(lume-frame-clock-test frame_clock_test.cpp)
+-target_compile_definitions(lume-frame-clock-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-frame-clock-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-frame-clock-test PRIVATE lume-dock-runtime dwmapi)
+ set_target_properties(lume-frame-clock-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-frame-clock-test)
+ add_test(NAME lume-frame-clock-test COMMAND lume-frame-clock-test)
+ set_tests_properties(lume-frame-clock-test PROPERTIES TIMEOUT 15 RUN_SERIAL TRUE)
+ add_executable(lume-dock-preview EXCLUDE_FROM_ALL dock_preview.cpp)
+-target_compile_definitions(lume-dock-preview PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-preview PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-preview PRIVATE lume-dock-runtime ole32 dwmapi)
+ set_target_properties(lume-dock-preview PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dock-preview)
+@@ -85,30 +85,30 @@ target_link_libraries(lume-dock-taskbar-probe PRIVATE lume-dock-session ole32 co
+ set_target_properties(lume-dock-taskbar-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dock-taskbar-probe)
+ add_executable(lume-dock-stacking-probe EXCLUDE_FROM_ALL dock_stacking_probe.cpp)
+-target_compile_definitions(lume-dock-stacking-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-stacking-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-stacking-probe PRIVATE lume-dock-runtime lume-widget-window ole32 dwmapi)
+ set_target_properties(lume-dock-stacking-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-dock-stacking-probe lume-material-dll LumeIconHost)
+ add_executable(lume-dock-layer-recovery-probe EXCLUDE_FROM_ALL dock_layer_recovery_probe.cpp)
+-target_compile_definitions(lume-dock-layer-recovery-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-layer-recovery-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-layer-recovery-probe PRIVATE lume-dock-runtime ole32)
+ set_target_properties(lume-dock-layer-recovery-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-dock-layer-recovery-probe lume-material-dll)
+ 
+ add_executable(lume-dock-spectrum-probe EXCLUDE_FROM_ALL dock_spectrum_probe.cpp)
+-target_compile_definitions(lume-dock-spectrum-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-spectrum-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-spectrum-probe PRIVATE lume-dock-runtime lume-widget-window ole32 dwmapi)
+ set_target_properties(lume-dock-spectrum-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-dock-spectrum-probe lume-material-dll LumeIconHost)
+ add_executable(lume-launchpad-open-probe EXCLUDE_FROM_ALL launchpad_open_probe.cpp)
+-target_compile_definitions(lume-launchpad-open-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-launchpad-open-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-launchpad-open-probe PRIVATE lume-dock-runtime lume-organizer-view lume-spectrum-view lume-widget-window ole32 dwmapi d3d11 dxgi)
+ set_target_properties(lume-launchpad-open-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ target_compile_options(lume-launchpad-open-probe PRIVATE /utf-8)
+ add_dependencies(lume-launchpad-open-probe lume-material-dll LumeIconHost)
+ 
+ add_executable(lume-dock-launchpad-lifecycle-probe EXCLUDE_FROM_ALL dock_launchpad_lifecycle_probe.cpp)
+-target_compile_definitions(lume-dock-launchpad-lifecycle-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-launchpad-lifecycle-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-launchpad-lifecycle-probe PRIVATE lume-dock-runtime ole32 dwmapi psapi bcrypt comctl32)
+ set_target_properties(lume-dock-launchpad-lifecycle-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dock-launchpad-lifecycle-probe)
+diff --git a/src/tests/unit/dynamic_island_tests.cmake b/src/tests/unit/dynamic_island_tests.cmake
+index 6f1f18f..cf613fc 100644
+--- a/src/tests/unit/dynamic_island_tests.cmake
++++ b/src/tests/unit/dynamic_island_tests.cmake
+@@ -15,7 +15,7 @@ lume_enable_native_warnings(lume-island-notification-preferences-test)
+ add_test(NAME lume-island-notification-preferences-test COMMAND lume-island-notification-preferences-test)
+ set_tests_properties(lume-island-notification-preferences-test PROPERTIES TIMEOUT 10 LABELS "isolated;dynamic-island")
+ add_executable(lume-island-tools-session-test island_tools_session_test.cpp)
+-target_compile_definitions(lume-island-tools-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-tools-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-tools-session-test PRIVATE lume-dynamic-island ole32 gdiplus)
+ set_target_properties(lume-island-tools-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-island-tools-session-test)
+@@ -34,7 +34,7 @@ add_executable(lume-island-notification-receiver-test island_notification_receiv
+   ../../platform/windows/diagnostics/runtime_log.cpp)
+ target_include_directories(lume-island-notification-receiver-test PRIVATE ../..)
+ target_compile_features(lume-island-notification-receiver-test PRIVATE cxx_std_17)
+-target_compile_definitions(lume-island-notification-receiver-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-notification-receiver-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-notification-receiver-test PRIVATE runtimeobject user32 ole32 oleaut32 dbghelp)
+ set_target_properties(lume-island-notification-receiver-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-island-notification-receiver-test)
+@@ -51,7 +51,7 @@ add_test(NAME lume-island-notification-audio-test COMMAND lume-island-notificati
+ set_tests_properties(lume-island-notification-audio-test PROPERTIES TIMEOUT 10 LABELS "isolated;dynamic-island")
+ 
+ add_executable(lume-island-notification-session-test island_notification_session_test.cpp)
+-target_compile_definitions(lume-island-notification-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-notification-session-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-notification-session-test PRIVATE lume-dynamic-island ole32 gdiplus)
+ set_target_properties(lume-island-notification-session-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-island-notification-session-test)
+@@ -67,13 +67,13 @@ set_tests_properties(lume-island-shape-mask-test PROPERTIES TIMEOUT 30 LABELS "i
+ 
+ add_executable(lume-island-animation-updates-test island_animation_updates_test.cpp)
+ add_executable(lume-island-content-motion-test island_content_motion_test.cpp)
+-target_compile_definitions(lume-island-content-motion-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-content-motion-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-content-motion-test PRIVATE lume-dynamic-island ole32 gdiplus)
+ set_target_properties(lume-island-content-motion-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-island-content-motion-test)
+ add_test(NAME lume-island-content-motion-test COMMAND lume-island-content-motion-test)
+ set_tests_properties(lume-island-content-motion-test PROPERTIES TIMEOUT 20 RUN_SERIAL TRUE LABELS "isolated;dynamic-island")
+-target_compile_definitions(lume-island-animation-updates-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-animation-updates-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-animation-updates-test PRIVATE lume-dynamic-island ole32 gdiplus)
+ add_dependencies(lume-island-animation-updates-test lume-ui-assets)
+ set_target_properties(lume-island-animation-updates-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+@@ -83,7 +83,7 @@ set_tests_properties(lume-island-animation-updates-test PROPERTIES TIMEOUT 60 RU
+ 
+ add_executable(lume-dynamic-island-test dynamic_island_test.cpp)
+ add_executable(lume-island-tools-test island_tools_test.cpp)
+-target_compile_definitions(lume-island-tools-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-tools-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-tools-test PRIVATE lume-dynamic-island ole32 gdiplus shell32)
+ add_dependencies(lume-island-tools-test LumeIconHost)
+ set_target_properties(lume-island-tools-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+@@ -91,13 +91,13 @@ lume_enable_native_warnings(lume-island-tools-test)
+ add_test(NAME lume-island-tools-test COMMAND lume-island-tools-test)
+ set_tests_properties(lume-island-tools-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE LABELS "isolated;dynamic-island")
+ add_executable(lume-island-almanac-test island_almanac_test.cpp)
+-target_compile_definitions(lume-island-almanac-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-almanac-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-almanac-test PRIVATE lume-dynamic-island gdiplus ole32)
+ set_target_properties(lume-island-almanac-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-island-almanac-test)
+ add_test(NAME lume-island-almanac-test COMMAND lume-island-almanac-test)
+ set_tests_properties(lume-island-almanac-test PROPERTIES TIMEOUT 30 LABELS "isolated;dynamic-island")
+-target_compile_definitions(lume-dynamic-island-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dynamic-island-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dynamic-island-test PRIVATE lume-dynamic-island ole32 gdiplus)
+ add_dependencies(lume-dynamic-island-test lume-ui-assets)
+ set_target_properties(lume-dynamic-island-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+@@ -109,7 +109,7 @@ set_tests_properties(lume-island-reminder-history-test PROPERTIES TIMEOUT 30 RUN
+ add_test(NAME lume-island-browser-overlay-test COMMAND lume-dynamic-island-test --browser-overlay-only)
+ set_tests_properties(lume-island-browser-overlay-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE LABELS "isolated;dynamic-island")
+ add_executable(lume-dynamic-island-glass-test dynamic_island_glass_test.cpp)
+-target_compile_definitions(lume-dynamic-island-glass-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dynamic-island-glass-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dynamic-island-glass-test PRIVATE lume-dynamic-island ole32)
+ set_target_properties(lume-dynamic-island-glass-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dynamic-island-glass-test)
+@@ -117,7 +117,7 @@ add_dependencies(lume-dynamic-island-glass-test lume-material-dll)
+ add_test(NAME lume-dynamic-island-glass-test COMMAND lume-dynamic-island-glass-test)
+ set_tests_properties(lume-dynamic-island-glass-test PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE LABELS "isolated;dynamic-island")
+ add_executable(lume-desktop-dynamic-island-test desktop_dynamic_island_test.cpp)
+-target_compile_definitions(lume-desktop-dynamic-island-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-dynamic-island-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-dynamic-island-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-dynamic-island-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-desktop-dynamic-island-test)
+@@ -125,7 +125,7 @@ add_dependencies(lume-desktop-dynamic-island-test lume-ui-assets)
+ add_test(NAME lume-desktop-dynamic-island-test COMMAND lume-desktop-dynamic-island-test)
+ set_tests_properties(lume-desktop-dynamic-island-test PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE LABELS "dynamic-island")
+ add_executable(lume-webview-island-release-test webview_island_release_test.cpp)
+-target_compile_definitions(lume-webview-island-release-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-webview-island-release-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-webview-island-release-test PRIVATE lume-page-window lume-core ole32 user32)
+ set_target_properties(lume-webview-island-release-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-webview-island-release-test)
+@@ -133,33 +133,33 @@ add_dependencies(lume-webview-island-release-test lume-ui-assets)
+ add_test(NAME lume-webview-island-release-test COMMAND lume-webview-island-release-test)
+ set_tests_properties(lume-webview-island-release-test PROPERTIES TIMEOUT 35 RUN_SERIAL TRUE WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" LABELS "webview2;interactive;dynamic-island")
+ add_executable(lume-island-expand-probe EXCLUDE_FROM_ALL island_expand_probe.cpp)
+-target_compile_definitions(lume-island-expand-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-expand-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-expand-probe PRIVATE lume-dynamic-island ole32 dwmapi d3d11 dxgi)
+ set_target_properties(lume-island-expand-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-island-expand-probe lume-material-dll)
+ 
+ add_executable(lume-island-glass-interaction-probe EXCLUDE_FROM_ALL island_glass_interaction_probe.cpp)
+-target_compile_definitions(lume-island-glass-interaction-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-glass-interaction-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-glass-interaction-probe PRIVATE lume-dynamic-island ole32 gdiplus)
+ set_target_properties(lume-island-glass-interaction-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-island-glass-interaction-probe)
+ add_dependencies(lume-island-glass-interaction-probe lume-material-dll)
+ 
+ add_executable(lume-dock-island-interaction-probe EXCLUDE_FROM_ALL dock_island_interaction_probe.cpp)
+-target_compile_definitions(lume-dock-island-interaction-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-dock-island-interaction-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-dock-island-interaction-probe PRIVATE lume-dynamic-island lume-dock-runtime ole32 dwmapi gdiplus)
+ set_target_properties(lume-dock-island-interaction-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-dock-island-interaction-probe)
+ add_dependencies(lume-dock-island-interaction-probe lume-material-dll)
+ 
+ add_executable(lume-island-preview-demo EXCLUDE_FROM_ALL island_preview_demo.cpp)
+-target_compile_definitions(lume-island-preview-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-preview-demo PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-preview-demo PRIVATE lume-dynamic-island ole32)
+ set_target_properties(lume-island-preview-demo PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-island-preview-demo lume-ui-assets)
+ lume_enable_native_warnings(lume-island-preview-demo)
+ add_executable(lume-island-interaction-probe EXCLUDE_FROM_ALL island_interaction_probe.cpp)
+-target_compile_definitions(lume-island-interaction-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-island-interaction-probe PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-island-interaction-probe PRIVATE lume-dynamic-island ole32 gdiplus)
+ set_target_properties(lume-island-interaction-probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ add_dependencies(lume-island-interaction-probe lume-ui-assets)
+diff --git a/src/tests/unit/radial_tests.cmake b/src/tests/unit/radial_tests.cmake
+index 861f432..a097c38 100644
+--- a/src/tests/unit/radial_tests.cmake
++++ b/src/tests/unit/radial_tests.cmake
+@@ -1,6 +1,6 @@
+ foreach(name model render image editor)
+   add_executable(lume-screenshot-${name}-test screenshot_${name}_test.cpp)
+-  target_compile_definitions(lume-screenshot-${name}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-screenshot-${name}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   target_link_libraries(lume-screenshot-${name}-test PRIVATE lume-screenshot)
+   set_target_properties(lume-screenshot-${name}-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+   lume_enable_native_warnings(lume-screenshot-${name}-test)
+@@ -9,7 +9,7 @@ foreach(name model render image editor)
+ endforeach()
+ foreach(name menu shortcut window session page_protocol context_menu annular_region)
+   add_executable(lume-radial-${name}-test radial_${name}_test.cpp)
+-  target_compile_definitions(lume-radial-${name}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(lume-radial-${name}-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   target_link_libraries(lume-radial-${name}-test PRIVATE lume-radial-session ole32)
+   set_target_properties(lume-radial-${name}-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+   if(MINGW)
+@@ -22,7 +22,7 @@ endforeach()
+ add_dependencies(lume-radial-window-test lume-material-dll)
+ add_dependencies(lume-radial-session-test lume-material-dll)
+ add_executable(lume-radial-preview EXCLUDE_FROM_ALL radial_preview.cpp)
+-target_compile_definitions(lume-radial-preview PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-radial-preview PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-radial-preview PRIVATE lume-radial-runtime ole32 dwmapi)
+ set_target_properties(lume-radial-preview PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-radial-preview)
+diff --git a/src/tests/unit/shell_boundary_tests.cmake b/src/tests/unit/shell_boundary_tests.cmake
+index 8e00646..f171936 100644
+--- a/src/tests/unit/shell_boundary_tests.cmake
++++ b/src/tests/unit/shell_boundary_tests.cmake
+@@ -47,7 +47,7 @@ add_test(NAME lume-music-material-menu-test COMMAND lume-music-material-menu-tes
+ set_tests_properties(lume-music-material-menu-test PROPERTIES TIMEOUT 20 RUN_SERIAL TRUE LABELS "isolated;material;music")
+ 
+ add_executable(lume-desktop-island-notifications-test desktop_island_notifications_test.cpp)
+-target_compile_definitions(lume-desktop-island-notifications-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-island-notifications-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-island-notifications-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-island-notifications-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ lume_enable_native_warnings(lume-desktop-island-notifications-test)
+diff --git a/src/tests/unit/system_features.cmake b/src/tests/unit/system_features.cmake
+index 7fa2801..f3c9c40 100644
+--- a/src/tests/unit/system_features.cmake
++++ b/src/tests/unit/system_features.cmake
+@@ -1,5 +1,5 @@
+ add_executable(lume-desktop-taskbar-test desktop_taskbar_test.cpp)
+-target_compile_definitions(lume-desktop-taskbar-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-taskbar-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-taskbar-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-taskbar-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -11,7 +11,7 @@ add_test(NAME lume-desktop-taskbar-test COMMAND lume-desktop-taskbar-test)
+ set_tests_properties(lume-desktop-taskbar-test PROPERTIES RUN_SERIAL TRUE TIMEOUT 60)
+ 
+ add_executable(lume-desktop-minimize-test desktop_minimize_test.cpp)
+-target_compile_definitions(lume-desktop-minimize-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++target_compile_definitions(lume-desktop-minimize-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+ target_link_libraries(lume-desktop-minimize-test PRIVATE lume-desktop-application)
+ set_target_properties(lume-desktop-minimize-test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+ if(MINGW)
+@@ -25,7 +25,7 @@ set_tests_properties(lume-desktop-minimize-test PROPERTIES RUN_SERIAL TRUE TIMEO
+ foreach(kind controller store runtime session payload frameworks port visibility)
+   set(target "lume-taskbar-${kind}-test")
+   add_executable(${target} "taskbar_${kind}_test.cpp")
+-  target_compile_definitions(${target} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(${target} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   if(kind STREQUAL "controller" OR kind STREQUAL "store")
+     target_link_libraries(${target} PRIVATE lume-taskbar-core)
+   elseif(kind STREQUAL "session")
+@@ -51,7 +51,7 @@ target_link_libraries(lume-minimize-animation-runtime-test PRIVATE lume-minimize
+ add_executable(lume-minimize-animation-session-test minimize_animation_session_test.cpp)
+ target_link_libraries(lume-minimize-animation-session-test PRIVATE lume-minimize-animation-session)
+ foreach(target lume-minimize-animation-test lume-minimize-animation-runtime-test lume-minimize-animation-session-test)
+-  target_compile_definitions(${target} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
++  target_compile_definitions(${target} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+   set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+   if(MINGW)
+     target_link_options(${target} PRIVATE -static)

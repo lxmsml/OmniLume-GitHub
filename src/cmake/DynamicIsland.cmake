@@ -17,6 +17,6 @@ target_sources(lume-dynamic-island INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/platfo
 target_include_directories(lume-dynamic-island PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(lume-dynamic-island PRIVATE ${CMAKE_BINARY_DIR})
 add_dependencies(lume-dynamic-island lume-material-dll)
-target_compile_definitions(lume-dynamic-island PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-dynamic-island PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-dynamic-island PUBLIC lume-core lume-platform-windows lume-widget-ui lume-widget-material lume-native-calendar lume-performance-runtime lume-performance-view lume-organizer-view PRIVATE user32 gdi32 gdiplus windowscodecs crypt32 runtimeobject shell32 dwmapi ole32 oleaut32 uiautomationcore d3d11 winmm)
 lume_enable_native_warnings(lume-dynamic-island)

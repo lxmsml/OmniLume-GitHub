@@ -1,7 +1,8 @@
 # 第三方组件
 
-Lume 客户端整体按 AGPL-3.0 发布（见 `LICENSE`）。其中包含的第三方组件按各自许可使用，
-许可原文和来源记录随代码放在对应目录（`licenses/`、`*/licenses/`、`*NOTICE*`、`*SOURCES*`、`manifest.json`）。
+OmniLume 修改版整体按 AGPL-3.0 发布（见 `LICENSE`；上游为 Lume Desktop 1.1.6）。
+其中包含的第三方组件按各自许可使用，许可原文和来源记录随代码放在对应目录
+（`src/licenses/`、`*/licenses/`、`*NOTICE*`、`*SOURCES*`、`manifest.json`）。
 
 ## 著佐权（copyleft）组件
 
@@ -43,7 +44,8 @@ Lume 客户端整体按 AGPL-3.0 发布（见 `LICENSE`）。其中包含的第�
 |---|---|
 | Font Awesome Free 7.1.0 图标 | CC BY 4.0，署名见 `ui/assets/sources/` |
 | 字体 Allura、Quicksand | SIL OFL 1.1 |
-| 字体 GeosansLight、Ruthligos、Anurati、Futurist Fixed-width；时钟皮肤 Welfare、Mond、Inside Dream 的布局 | 归原作者所有，来源见 `ui/assets/sources/`；不在 AGPL 授权范围内，再分发前请自行确认其许可 |
+| 字体 GeosansLight、Ruthligos、Anurati、Futurist Fixed-width；时钟皮肤 Welfare、Mond、Inside Dream 的布局 | 来自上游 Lume Desktop 1.1.6 发布包/源码，随上游原样保留；归原作者所有，不在 AGPL 授权范围内，具体来源见 `ui/assets/sources/` |
+| OmniLume 发布图标与安装后图标（`installer/omnilume-icon.png`、`omnilume.ico` 及 `Assets/` 派生 PNG） | 本项目自行准备，不使用原 Lume 标志；按项目 AGPL-3.0 一并提供 |
 
 ## 微软组件
 

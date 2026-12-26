@@ -1,4 +1,4 @@
-﻿#include "platform/windows/weather/weather_backend.h"
+#include "platform/windows/weather/weather_backend.h"
 #include "platform/windows/silent_privacy.h"
 #include "platform/windows/weather/weather_http.h"
 #include "platform/windows/weather/weather_timezone.h"
@@ -193,7 +193,7 @@ std::vector<std::string> SystemCountries() {
         if (std::find(countries.begin(), countries.end(), text) == countries.end()) countries.push_back(text);
     };
     wchar_t region[16]{};
-    if (LumeCompatGetUserDefaultGeoName(region, static_cast<int>(std::size(region))) > 0) add(region);
+    if (GetUserDefaultGeoName(region, static_cast<int>(std::size(region))) > 0) add(region);
     wchar_t locale[LOCALE_NAME_MAX_LENGTH]{};
     if (GetUserDefaultLocaleName(locale, LOCALE_NAME_MAX_LENGTH) > 0) {
         const std::wstring_view name(locale);

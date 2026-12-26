@@ -1,5 +1,15 @@
 # 构建说明
 
+本仓库的 `src/` 即上游说明中的 `native-rebuild/` 源码目录。`src/` 保持 Lume Desktop 1.1.6 原版状态；Windows 7 兼容改造以 `patches/win7-compat.patch` 单独提供。
+
+## 0. OmniLume 构建约定
+
+- **Win10/11 完整版**：直接使用官方 Lume Desktop 1.1.6 发布文件，或按本文从 `src/` 构建；随后运行  
+  `installer/apply-branding.ps1 -Directory <完整版运行目录>` 写入 OmniLume 图标和版本信息。
+- **Win7 兼容版**：在干净的 `src/` 上执行 `git apply patches/win7-compat.patch`，再按本文构建；将官方 1.1.6 的 `music-runtime/`、`music-runtime.json` 放入运行目录，最后同样运行 `apply-branding.ps1`。
+- 构建产物默认输出到仓库根目录的 `build-artifacts/`，安装包脚本在 `installer/`。
+- 官方 Lume Desktop 1.1.6 安装包：<https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe>
+
 只支持在 Windows x64 上构建，产物是 x64 程序。以下版本是官方构建实际使用的版本；更新的版本通常也可以，
 但不保证与官方安装包逐字节一致。
 
@@ -30,14 +40,14 @@
 
 ```bat
 chcp 65001
-cd native-rebuild
+cd src
 cmake --preset windows-release
 cmake --build --preset windows-release
 ```
 
 `chcp 65001` 让 Ninja 正确识别中文系统下编译器的依赖输出，建议保留。
 
-产物在 `build-artifacts/native-rebuild/release/`（与 `native-rebuild/` 同级）。主要文件：
+产物在仓库根目录的 `build-artifacts/native-rebuild/release/`（与 `src/` 同级）。主要文件：
 
 - `LumeShell.exe`：主程序；`LumeLauncher.exe`：启动器
 - `LumeMusicHost.exe`、`LumeIconHost.exe`、`LumeMinimizeHost*.exe`：辅助进程
@@ -53,9 +63,10 @@ cmake --build --preset windows-release
 ctest --preset windows-release
 ```
 
-界面测试（在 `native-rebuild/ui/` 下）：
+界面测试（在 `src/ui/` 下）：
 
 ```bat
+cd src
 node --test tests/
 ```
 
@@ -63,7 +74,7 @@ node --test tests/
 
 ## 4. 生成安装程序（可选）
 
-在线音乐运行库的源码位于 `native-rebuild/music-runtime/`，Folia 适配器原始源码、修改记录和许可保存在其 `vendor/` 下。生成运行库需要官方 Node.js 24.15.0，在 `native-rebuild/` 下运行：
+在线音乐运行库的源码位于 `src/music-runtime/`，Folia 适配器原始源码、修改记录和许可保存在其 `vendor/` 下。生成运行库需要官方 Node.js 24.15.0，在 `src/` 下运行：
 
 ```powershell
 .\tools\build-folia-runtime.ps1 -Destination ..\build-artifacts\music-runtime-stage -NodePath 'C:\Program Files\nodejs\node.exe'
@@ -77,15 +88,15 @@ node --test tests/
 打包脚本要求源码在一个干净的 git 工作区里（它记录源码提交号）。在仓库根目录先 `git init` 并提交一次，然后：
 
 ```bat
-cd native-rebuild
+cd src
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\scripts\package-original-pages.ps1 ^
   -IncludeWallpaperValidationRuntime -WallpaperValidationOnly -VerificationMode Quick -OutputDirectory <输出目录>
 ```
 
 ## 5. 重新生成音乐特效包（可选）
 
-`native-rebuild/ui/music-visualizers/vendor/`、`ui/music-effects/reference/` 等目录里的 `.js`
-是由同目录 `source/` 下的原始源码用 esbuild 0.25.12 生成的，生成脚本在 `native-rebuild/ui/tools/`。
+`src/ui/music-visualizers/vendor/`、`ui/music-effects/reference/` 等目录里的 `.js`
+是由同目录 `source/` 下的原始源码用 esbuild 0.25.12 生成的，生成脚本在 `src/ui/tools/`。
 直接使用已生成的文件即可构建；要修改特效时：
 
 ```bat
@@ -100,12 +111,12 @@ node tools/extract-music-3d.mjs --check
 
 | 目录 | 内容 |
 |---|---|
-| `native-rebuild/apps/` | 各程序入口：shell（主程序）、launcher、music-host 等 |
-| `native-rebuild/core/` | 与平台无关的模型与逻辑 |
-| `native-rebuild/platform/windows/` | Windows 实现：窗口、壁纸、任务栏、组件、材质、音乐协议 |
-| `native-rebuild/ui/` | 设置与音乐界面（WebView2 页面，原生 ES 模块，无需打包） |
-| `native-rebuild/music-runtime/` | 在线音乐运行库、固定依赖清单与 Folia 适配器源码 |
-| `native-rebuild/vendor/` | 随附的第三方代码与运行时 |
-| `native-rebuild/tests/` | 单元测试与打包脚本 |
-| `native-rebuild/packaging/` | Inno Setup 安装脚本 |
-| `native-rebuild/cmake/` | CMake 模块 |
+| `src/apps/` | 各程序入口：shell（主程序）、launcher、music-host 等 |
+| `src/core/` | 与平台无关的模型与逻辑 |
+| `src/platform/windows/` | Windows 实现：窗口、壁纸、任务栏、组件、材质、音乐协议 |
+| `src/ui/` | 设置与音乐界面（WebView2 页面，原生 ES 模块，无需打包） |
+| `src/music-runtime/` | 在线音乐运行库、固定依赖清单与 Folia 适配器源码 |
+| `src/vendor/` | 随附的第三方代码与运行时 |
+| `src/tests/` | 单元测试与打包脚本 |
+| `src/packaging/` | Inno Setup 安装脚本 |
+| `src/cmake/` | CMake 模块 |

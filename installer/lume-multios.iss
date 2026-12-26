@@ -1,8 +1,8 @@
-; Lume 多系统智能安装程序（Windows 7 兼容版 / Windows 10 & 11 完整版）
+; OmniLume 多系统智能安装程序（Windows 7 兼容版 / Windows 10 & 11 完整版）
 ; Inno Setup 6.7.4
-#define MyAppName "Lume 多系统安装版"
+#define MyAppName "OmniLume 多系统安装版"
 #define MyAppVersion "1.1.6"
-#define MyAppPublisher "Lume (AGPL)"
+#define MyAppPublisher "OmniLume"
 #define MyAppExeName "LumeShell.exe"
 #define Win7Dir "E:\LumeWin7嫁接版\Lume-Win7版"
 #define FullDir "E:\LumeWin7嫁接版\Lume-Win10-11完整版"
@@ -11,17 +11,17 @@
 AppId={{7C1A5E3B-2F64-4D2E-9B8A-5E7F1C3D9A42}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName=Lume {#MyAppVersion}
+AppVerName=OmniLume {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppComments=自动检测 Windows 版本：Windows 7 安装兼容精简版，Windows 10/11 安装完整版
-DefaultDirName={commonpf64}\LumeMulti
+AppComments=基于 Lume Desktop 1.1.6 修改的非官方构建。自动检测 Windows 版本：Windows 7 安装兼容精简版，Windows 10/11 安装完整版
+DefaultDirName={commonpf64}\OmniLume
 DisableProgramGroupPage=yes
 DisableWelcomePage=yes
-DefaultGroupName=Lume
+DefaultGroupName=OmniLume
 AllowNoIcons=yes
 PrivilegesRequired=admin
 OutputDir=E:\LumeWin7嫁接版
-OutputBaseFilename=Lume-智能安装包
+OutputBaseFilename=OmniLume-智能安装包
 SetupIconFile=omnilume.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -40,13 +40,14 @@ VersionInfoTextVersion=1.1.6 MultiOS
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} 安装程序
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoOriginalFileName=Lume-Setup.exe
+VersionInfoOriginalFileName=OmniLume-Setup.exe
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\ui"
+Type: filesandordirs; Name: "{app}\ui-recovery"
 Type: filesandordirs; Name: "{app}\taskbar-runtime"
 Type: filesandordirs; Name: "{app}\music-runtime"
 Type: filesandordirs; Name: "{app}\wallpaper-runtime"
@@ -59,15 +60,15 @@ Source: "{#Win7Dir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cr
 Source: "{#FullDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsFullTarget
 
 [Icons]
-Name: "{group}\Lume"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsFullTarget
-Name: "{group}\Lume（Win7 兼容版）"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsWin7Target
+Name: "{group}\OmniLume"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsFullTarget
+Name: "{group}\OmniLume（Win7 兼容版）"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsWin7Target
 Name: "{group}\使用说明"; Filename: "{app}\使用说明.txt"
-Name: "{group}\卸载 Lume"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Lume"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsFullTarget
-Name: "{autodesktop}\Lume（Win7 兼容版）"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsWin7Target
+Name: "{group}\卸载 OmniLume"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\OmniLume"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsFullTarget
+Name: "{autodesktop}\OmniLume（Win7 兼容版）"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Check: IsWin7Target
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,Lume}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,OmniLume}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
@@ -147,7 +148,7 @@ begin
   if IsWebView2Installed() then
     Result := '已检测到 WebView2'
   else
-    Result := '未检测到 WebView2，请安装 109 版后再运行 Lume';
+    Result := '未检测到 WebView2，请安装 109 版后再运行 OmniLume';
 end;
 
 function WebViewStatusModern(): String;
@@ -215,7 +216,7 @@ begin
       '系统版本检测',
       '安装程序已检测当前 Windows 版本',
       '检测到当前系统：' + OSVersionLabel() + #13#10#13#10 +
-      '当前系统版本较新，可以安装【完整版 Lume 1.1.6】。' + #13#10 +
+      '当前系统版本较新，可以安装【完整版 OmniLume 1.1.6】。' + #13#10 +
       '将安装完整的液态玻璃、音乐、任务栏与通知等全部组件。' + #13#10#13#10 +
       '点击“下一步”查看本系统下可用与不可用的功能须知。');
     CreateOutputMsgPage(Page.ID,
@@ -223,7 +224,7 @@ begin
       'Windows 10 完整版：可用与不可用功能',
       '【Windows 10 完整版 · 功能须知】' + #13#10#13#10 +
       '✔ 可用：' + #13#10 +
-      '• 完整 Lume 1.1.6：真实液态玻璃材质（LumeGlass.dll）、桌面挂件、Dock、启动台、灵动岛、桌面图标整理' + #13#10 +
+      '• 完整 OmniLume 1.1.6（基于 Lume Desktop）：真实液态玻璃材质（LumeGlass.dll）、桌面挂件、Dock、启动台、灵动岛、桌面图标整理' + #13#10 +
       '• 时钟、日历、待办、倒数日、天气、便签' + #13#10 +
       '• 动态/静态壁纸（mpv 运行时）、最小化动画' + #13#10 +
       '• 音乐播放、在线音乐平台、歌词可视化、Electron 音乐宿主' + #13#10 +
@@ -241,7 +242,7 @@ begin
       '系统版本检测',
       '安装程序已检测当前 Windows 版本',
       '检测到当前系统：' + OSVersionLabel() + #13#10#13#10 +
-      '当前系统版本较新，可以安装【完整版 Lume 1.1.6】。' + #13#10 +
+      '当前系统版本较新，可以安装【完整版 OmniLume 1.1.6】。' + #13#10 +
       '将安装完整的液态玻璃、音乐、任务栏与通知等全部组件。' + #13#10#13#10 +
       '点击“下一步”查看本系统下可用与不可用的功能须知。');
     CreateOutputMsgPage(Page.ID,
@@ -256,7 +257,7 @@ begin
       '• 通知与 SMTC 媒体联动、控制中心蓝牙/Wi-Fi 开关、截图权限' + #13#10 +
       '• Windows 11 原生透明任务栏核心（taskbar-runtime，TranslucentTB 2026.1）' + #13#10#13#10 +
       '! 注意：' + #13#10 +
-      '• 启用透明任务栏时，Lume 会按需使用 Microsoft.VCLibs.140.00 与 Microsoft.UI.Xaml.2.8 框架' + #13#10 +
+      '• 启用透明任务栏时，OmniLume 会按需使用 Microsoft.VCLibs.140.00 与 Microsoft.UI.Xaml.2.8 框架' + #13#10 +
       '• WebView2 Runtime：' + WebViewStatusModern());
   end;
 end;

@@ -1,4 +1,4 @@
-﻿#include "platform/windows/minimize_animation/minimize_animation_runtime.h"
+#include "platform/windows/minimize_animation/minimize_animation_runtime.h"
 #include "platform/windows/minimize_animation/minimize_animation_ipc.h"
 #include <algorithm>
 #include <filesystem>
@@ -154,8 +154,11 @@ struct MinimizeAnimationRuntime::Impl {
         auto* attributes=reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
         if (!InitializeProcThreadAttributeList(attributes,1,0,&bytes))
             return Fail(MinimizeAnimationError::StartProcess,GetLastError());
-        const bool jobAssignedAtCreate=UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,
-        &host->job,sizeof(host->job),nullptr,nullptr)!=FALSE;
+        if (!UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,
+                                       &host->job,sizeof(host->job),nullptr,nullptr)) {
+            const DWORD error=GetLastError();DeleteProcThreadAttributeList(attributes);
+            return Fail(MinimizeAnimationError::StartProcess,error);
+        }
         STARTUPINFOEXW si{};si.StartupInfo.cb=sizeof(si);si.lpAttributeList=attributes;
         si.StartupInfo.dwFlags=STARTF_USESHOWWINDOW;si.StartupInfo.wShowWindow=SW_HIDE;
         PROCESS_INFORMATION pi{};
@@ -166,9 +169,7 @@ struct MinimizeAnimationRuntime::Impl {
             nullptr,scope.directory.c_str(),&si.StartupInfo,&pi)!=FALSE;
         const DWORD startError=GetLastError();DeleteProcThreadAttributeList(attributes);
         if (!started) return Fail(MinimizeAnimationError::StartProcess,startError);
-        
-    if (!jobAssignedAtCreate && !AssignProcessToJobObject(host->job, pi.hProcess)) return Fail(MinimizeAnimationError::StartProcess, GetLastError());
-    host->process=pi.hProcess;
+        host->process=pi.hProcess;
         HANDLE waits[]={host->ready,host->process};
         hosts.push_back(std::move(host));
         const bool resumed=ResumeThread(pi.hThread)!=static_cast<DWORD>(-1);

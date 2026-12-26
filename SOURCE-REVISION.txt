@@ -1,3 +1,6 @@
-﻿版本：1.1.6（客户端源码，安装包发布单独进行）
+﻿版本：1.1.6
+上游项目：Lume Desktop（https://github.com/HloongDev/Lumedesktop）
 源码提交：a38f30bf86b495d70ab45ba488acd088090ac44e
-导出时间：2026-12-05 17:14:20 +08:00
+源码导出时间：2026-12-05 17:14:20 +08:00
+Win10/11 官方发布文件：https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe
+Win7 兼容改造：patches/win7-compat.patch

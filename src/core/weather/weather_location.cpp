@@ -1,4 +1,4 @@
-﻿#include "core/weather/weather_location.h"
+#include "core/weather/weather_location.h"
 #include "vendor/nlohmann/json.hpp"
 #include <algorithm>
 #include <charconv>
@@ -334,11 +334,11 @@ LocationResult WeatherLocation::Resolve(std::string_view city, const Cancellatio
         Location candidate = candidates.front();
         if (candidates.size() == 2 && !agreement) {
             // Two disagreeing providers are not evidence that the user moved.
-            const auto nearest = std::find_if(candidates.begin(), candidates.end(), [&](const auto& item) {
+            const auto near = std::find_if(candidates.begin(), candidates.end(), [&](const auto& item) {
                 return trusted_ && DistanceKm(trusted_->location, item) <= NearKm;
             });
-            if (nearest == candidates.end()) { pending_.reset(); Persist(); return keep(); }
-            candidate = *nearest;
+            if (near == candidates.end()) { pending_.reset(); Persist(); return keep(); }
+            candidate = *near;
         }
         if (trusted_ && DistanceKm(trusted_->location, candidate) > NearKm && !agreement) {
             if (!pending_ || DistanceKm(*pending_, candidate) > NearKm || now - pendingAt_ < Minute) {

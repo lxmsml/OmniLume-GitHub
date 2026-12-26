@@ -1,4 +1,4 @@
-﻿#include "platform/windows/organizer/organizer_icon_client.h"
+#include "platform/windows/organizer/organizer_icon_client.h"
 #include "platform/windows/organizer/organizer_icons.h"
 #include "platform/windows/organizer/organizer_icon_protocol.h"
 #include "platform/windows/organizer/shell_open.h"
@@ -152,13 +152,11 @@ struct OrganizerIconExtractor::Impl {
         auto* attributes=reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
         if(!InitializeProcThreadAttributeList(attributes,2,0,&bytes)){Stop();return false;}
         if(!UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,inherited.data(),
-            inherited.size()*sizeof(HANDLE),nullptr,nullptr)){
+            inherited.size()*sizeof(HANDLE),nullptr,nullptr)||
+           !UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,&job.value,
+            sizeof(HANDLE),nullptr,nullptr)){
             DeleteProcThreadAttributeList(attributes);Stop();return false;
         }
-        // PROC_THREAD_ATTRIBUTE_JOB_LIST exists only on Windows 10+. On Windows 7
-        // fall back to assigning the suspended child to the job after creation.
-        const bool jobAssignedAtCreate=UpdateProcThreadAttribute(attributes,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,&job.value,
-            sizeof(HANDLE),nullptr,nullptr)!=FALSE;
         STARTUPINFOEXW startup{};startup.StartupInfo.cb=sizeof(startup);startup.lpAttributeList=attributes;
         startup.StartupInfo.dwFlags=STARTF_USESHOWWINDOW;startup.StartupInfo.wShowWindow=SW_HIDE;
         std::wstring command=L"\""+executable+L"\"";
@@ -169,8 +167,6 @@ struct OrganizerIconExtractor::Impl {
             &startup.StartupInfo,&created)!=FALSE;
         DeleteProcThreadAttributeList(attributes);
         if(!started){Stop();return false;}
-        
-        if(!jobAssignedAtCreate&&!AssignProcessToJobObject(job.value,created.hProcess)){TerminateProcess(created.hProcess,1);Stop();return false;}
         process.Reset(created.hProcess);Handle thread;thread.value=created.hThread;
         pid=created.dwProcessId;counted=true;++hosts;
         // JOB_LIST closes the crash window between creation and assignment.

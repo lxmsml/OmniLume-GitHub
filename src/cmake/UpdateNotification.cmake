@@ -8,7 +8,7 @@ lume_enable_native_warnings(lume-update-notification-core)
 add_library(lume-update-presenter STATIC
   "${_update_notification_root}/platform/windows/update_notification/update_presenter.cpp")
 target_include_directories(lume-update-presenter PUBLIC "${_update_notification_root}")
-target_compile_definitions(lume-update-presenter PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-update-presenter PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-update-presenter PRIVATE lume-widget-material lume-widget-ui user32 gdi32 gdiplus)
 lume_enable_native_warnings(lume-update-presenter)
 add_library(lume-update-notification-session STATIC
@@ -58,7 +58,7 @@ if(BUILD_TESTING)
   target_compile_definitions(lume-application-settings-update-observer-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
   add_executable(lume-update-presenter-test "${_update_notification_root}/tests/unit/update_presenter_test.cpp")
   target_link_libraries(lume-update-presenter-test PRIVATE lume-update-presenter user32 gdi32)
-  target_compile_definitions(lume-update-presenter-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+  target_compile_definitions(lume-update-presenter-test PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
   # Keep the ABI fixture separate from production LumeGlass.dll and fallback tests.
   add_library(lume-update-material-fixture SHARED "${_update_notification_root}/tests/unit/update_presenter_test.cpp")
   target_include_directories(lume-update-material-fixture PRIVATE "${_update_notification_root}")

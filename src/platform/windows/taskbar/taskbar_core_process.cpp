@@ -1,4 +1,4 @@
-﻿#include "platform/windows/taskbar/taskbar_core_process.h"
+#include "platform/windows/taskbar/taskbar_core_process.h"
 #include "platform/windows/diagnostics/runtime_log.h"
 #include "vendor/nlohmann/json.hpp"
 #include <string>
@@ -333,8 +333,10 @@ struct TaskbarCoreProcess::Impl {
         if (!InitializeProcThreadAttributeList(attributes, 1, 0, &attributeBytes)) {
             Close(); return Error::CoreStart;
         }
-        const bool jobAssignedAtCreate = UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST,
-        &job, sizeof(job), nullptr, nullptr) != FALSE;
+        if (!UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST,
+                                       &job, sizeof(job), nullptr, nullptr)) {
+            DeleteProcThreadAttributeList(attributes); Close(); return Error::CoreStart;
+        }
         STARTUPINFOEXW startup{}; startup.StartupInfo.cb = sizeof(startup);
         startup.StartupInfo.dwFlags = STARTF_USESHOWWINDOW; startup.StartupInfo.wShowWindow = SW_HIDE;
         startup.lpAttributeList = attributes;
@@ -351,8 +353,6 @@ struct TaskbarCoreProcess::Impl {
         if (!started) {
             Close(); return Error::CoreStart;
         }
-        
-        if (!jobAssignedAtCreate && !AssignProcessToJobObject(job, created.hProcess)) { TerminateProcess(created.hProcess, 1); CloseHandle(created.hThread); Close(); return Error::CoreStart; }
         process = created.hProcess; pid = created.dwProcessId;
         const bool resumed = ResumeThread(created.hThread) != static_cast<DWORD>(-1);
         CloseHandle(created.hThread);

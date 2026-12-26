@@ -19,16 +19,14 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 else()
   set(LUME_MINIMIZE_BITS 32)
 endif()
-add_library(LumeMinimizeHook SHARED minimize_animation_hook.cpp minimize_animation_hook.def
-  "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.cpp")
+add_library(LumeMinimizeHook SHARED minimize_animation_hook.cpp minimize_animation_hook.def)
 set_target_properties(LumeMinimizeHook PROPERTIES PREFIX "" OUTPUT_NAME "LumeMinimizeHook${LUME_MINIMIZE_BITS}"
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
-target_link_libraries(LumeMinimizeHook PRIVATE lume-minimize-animation-core user32 gdi32 dwmapi d2d1 shell32 advapi32 ole32 oleaut32 uuid bcrypt)
-add_executable(LumeMinimizeHost WIN32 minimize_animation_host.cpp dock_genie_renderer.cpp
-  "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.cpp")
+target_link_libraries(LumeMinimizeHook PRIVATE lume-minimize-animation-core user32 gdi32 dwmapi d2d1 shell32 advapi32 ole32 oleaut32 uuid)
+add_executable(LumeMinimizeHost WIN32 minimize_animation_host.cpp dock_genie_renderer.cpp)
 set_target_properties(LumeMinimizeHost PROPERTIES OUTPUT_NAME "LumeMinimizeHost${LUME_MINIMIZE_BITS}"
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
-target_link_libraries(LumeMinimizeHost PRIVATE lume-minimize-animation-core user32 d3d11 dxgi dcomp d3dcompiler dwmapi bcrypt)
+target_link_libraries(LumeMinimizeHost PRIVATE lume-minimize-animation-core user32 d3d11 dxgi dcomp d3dcompiler dwmapi)
 add_dependencies(LumeMinimizeHost LumeMinimizeHook)
 add_library(lume-minimize-animation-runtime STATIC minimize_animation_runtime.cpp)
 target_link_libraries(lume-minimize-animation-runtime PUBLIC lume-minimize-animation-core PRIVATE user32)
@@ -46,16 +44,8 @@ endif()
 foreach(target LumeMinimizeHook LumeMinimizeHost lume-minimize-animation-runtime)
   target_include_directories(${target} PUBLIC "${LUME_MINIMIZE_ROOT}")
   target_compile_definitions(${target} PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX
-    WINVER=0x0601 _WIN32_WINNT=0x0601)
+    WINVER=0x0A00 _WIN32_WINNT=0x0A00)
 endforeach()
-if(MSVC)
-  # Win7 port: the standalone Host/Hook binaries also go through the
-  # runtime-dispatch compatibility shim (DPI, DComp, WinRT).
-  foreach(target LumeMinimizeHook LumeMinimizeHost)
-    target_compile_definitions(${target} PRIVATE LUME_TARGET_WIN7=1)
-    target_compile_options(${target} PRIVATE "/FI${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.h")
-  endforeach()
-endif()
 if(MINGW)
   target_link_options(LumeMinimizeHook PRIVATE -static-libgcc -static-libstdc++ -static)
   target_link_options(LumeMinimizeHost PRIVATE -static -municode)
@@ -89,8 +79,6 @@ if(NOT LUME_MINIMIZE_STANDALONE)
     DEPENDS build-minimize-hosts.ps1 CMakeLists.txt
       minimize_animation_hook.cpp minimize_animation_hook.def minimize_animation_host.cpp
       minimize_animation_ipc.h dock_genie_renderer.cpp dock_genie_renderer.h dock_genie_packet.h
-      "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.h"
-      "${LUME_MINIMIZE_ROOT}/platform/windows/lume_win7_compat.cpp"
       "${LUME_MINIMIZE_ROOT}/platform/windows/lume_window_ids.h"
       "${LUME_MINIMIZE_ROOT}/platform/windows/dock/dock_animation_targets.h"
       "${LUME_MINIMIZE_ROOT}/platform/windows/dock/dock_slots.h" NOTICE.md SOURCES.md
@@ -114,7 +102,7 @@ if(LUME_MINIMIZE_STANDALONE AND BUILD_TESTING)
     "${LUME_MINIMIZE_ROOT}/tests/unit/minimize_animation_runtime_test.cpp")
   target_link_libraries(lume-minimize-animation-runtime-test PRIVATE lume-minimize-animation-runtime dwmapi)
   target_compile_definitions(lume-minimize-animation-runtime-test PRIVATE UNICODE _UNICODE
-    WIN32_LEAN_AND_MEAN NOMINMAX WINVER=0x0601 _WIN32_WINNT=0x0601)
+    WIN32_LEAN_AND_MEAN NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00)
   add_dependencies(lume-minimize-animation-runtime-test LumeMinimizeHost)
   add_executable(lume-minimize-animation-session-test "${LUME_MINIMIZE_ROOT}/tests/unit/minimize_animation_session_test.cpp")
   target_link_libraries(lume-minimize-animation-session-test PRIVATE lume-minimize-animation-session)

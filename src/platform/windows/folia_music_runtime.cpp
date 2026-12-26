@@ -1,4 +1,4 @@
-﻿#include "platform/windows/folia_music_runtime.h"
+#include "platform/windows/folia_music_runtime.h"
 #include "platform/windows/folia_runtime_download.h"
 #include "platform/windows/music_provider_credentials.h"
 #include <windows.h>
@@ -185,9 +185,8 @@ struct FoliaMusicRuntime::Impl {
         auto* list = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
         bool allocated = valid && InitializeProcThreadAttributeList(list, 2, 0, &bytes);
         HANDLE inherited[]{childInput, childOutput, null};
-        const bool handlesListed = allocated && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherited, sizeof(inherited), nullptr, nullptr);
-    const bool jobAssignedAtCreate = handlesListed && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, &job, sizeof(job), nullptr, nullptr);
-    valid = handlesListed;
+        valid = allocated && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherited, sizeof(inherited), nullptr, nullptr) &&
+            UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, &job, sizeof(job), nullptr, nullptr);
         STARTUPINFOEXW startup{}; startup.StartupInfo.cb = sizeof(startup);
         startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
         startup.StartupInfo.wShowWindow = SW_HIDE;
@@ -201,9 +200,7 @@ struct FoliaMusicRuntime::Impl {
         CloseHandle(childInput); CloseHandle(childOutput);
         if (null != INVALID_HANDLE_VALUE) CloseHandle(null);
         if (!started) { Close(); throw std::runtime_error("unavailable"); }
-        
-    if (!jobAssignedAtCreate) AssignProcessToJobObject(job, created.hProcess);
-    process = created.hProcess;
+        process = created.hProcess;
         const bool resumed = ResumeThread(created.hThread) != static_cast<DWORD>(-1); CloseHandle(created.hThread);
         if (!resumed) { Close(); throw std::runtime_error("unavailable"); }
         { std::lock_guard lock(mutex); ++generation; }

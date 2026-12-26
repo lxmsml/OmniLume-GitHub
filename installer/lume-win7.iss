@@ -1,7 +1,7 @@
-; Lume Win7 嫁接版 安装程序脚本（Inno Setup 6.7.4）
-#define MyAppName "Lume Win7 嫁接版"
+; OmniLume Win7 兼容版安装程序脚本（Inno Setup 6.7.4）
+#define MyAppName "OmniLume Win7 兼容版"
 #define MyAppVersion "1.1.6"
-#define MyAppPublisher "Lume (AGPL)"
+#define MyAppPublisher "OmniLume"
 #define MyAppExeName "LumeShell.exe"
 #define SourceDir "E:\LumeWin7嫁接版\Lume-Win7版"
 
@@ -11,14 +11,14 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppComments=基于 Lume 1.1.6 的 Windows 7 源码级移植版
-DefaultDirName={commonpf64}\LumeWin7
+AppComments=基于 Lume Desktop 1.1.6 的 Windows 7 源码级兼容移植版（非官方）
+DefaultDirName={commonpf64}\OmniLume-Win7
 DisableProgramGroupPage=yes
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 PrivilegesRequired=admin
 OutputDir=E:\LumeWin7嫁接版
-OutputBaseFilename=Lume-Win7-安装包
+OutputBaseFilename=OmniLume-Win7-安装包
 SetupIconFile=omnilume.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -37,13 +37,14 @@ VersionInfoTextVersion=1.1.6 Win7
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} 安装程序
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoOriginalFileName=Lume-Win7-Setup.exe
+VersionInfoOriginalFileName=OmniLume-Win7-Setup.exe
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\ui"
+Type: filesandordirs; Name: "{app}\music-runtime"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

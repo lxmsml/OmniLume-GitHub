@@ -17,7 +17,7 @@ add_library(lume-platform-windows STATIC
 )
 target_include_directories(lume-platform-windows PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(lume-platform-windows PUBLIC cxx_std_17)
-target_compile_definitions(lume-platform-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-platform-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-platform-windows PRIVATE lume-core lume-widget-ui user32 gdi32 d3d11 dxgi dcomp uuid ws2_32 bcrypt dwmapi windowscodecs ole32 advapi32 dbghelp)
 lume_enable_native_warnings(lume-platform-windows)
 
@@ -35,7 +35,7 @@ add_library(lume-desktop-icons-windows STATIC
   platform/windows/desktop_icons/desktop_icons_runtime.cpp
 )
 target_include_directories(lume-desktop-icons-windows PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-desktop-icons-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-desktop-icons-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-desktop-icons-windows PUBLIC lume-core PRIVATE user32 shell32 oleacc oleaut32 ole32 uuid)
 lume_enable_native_warnings(lume-desktop-icons-windows)
 
@@ -60,7 +60,7 @@ lume_enable_native_warnings(lume-music-local)
 add_library(lume-installer-shutdown STATIC platform/windows/installer_shutdown.cpp)
 target_include_directories(lume-installer-shutdown PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(lume-installer-shutdown PUBLIC cxx_std_17)
-target_compile_definitions(lume-installer-shutdown PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-installer-shutdown PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-installer-shutdown PRIVATE user32)
 lume_enable_native_warnings(lume-installer-shutdown)
 
@@ -71,7 +71,7 @@ add_library(lume-weather-runtime STATIC
   platform/windows/weather/weather_timezone.cpp
 )
 target_include_directories(lume-weather-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-weather-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-weather-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-weather-runtime PUBLIC lume-core PRIVATE winhttp runtimeobject)
 lume_enable_native_warnings(lume-weather-runtime)
 
@@ -80,13 +80,13 @@ add_library(lume-performance-runtime STATIC
   platform/windows/performance/performance_monitor.cpp
 )
 target_include_directories(lume-performance-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-performance-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-performance-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-performance-runtime PUBLIC lume-core PRIVATE pdh iphlpapi)
 lume_enable_native_warnings(lume-performance-runtime)
 
 add_library(lume-spectrum-runtime STATIC platform/windows/spectrum/spectrum_capture.cpp)
 target_include_directories(lume-spectrum-runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-spectrum-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-spectrum-runtime PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-spectrum-runtime PUBLIC lume-core PRIVATE ole32)
 lume_enable_native_warnings(lume-spectrum-runtime)
 
@@ -107,7 +107,7 @@ add_library(lume-widget-ui STATIC
   platform/windows/widget_ui/LumeWidgetPositionEditor.cpp
 )
 target_include_directories(lume-widget-ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-widget-ui PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-widget-ui PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-widget-ui PRIVATE lume-window-surface gdiplus dwmapi user32 gdi32 comctl32 uxtheme d2d1 dwrite windowscodecs ole32 uuid imm32 msimg32 shell32)
 lume_enable_native_warnings(lume-widget-ui)
 
@@ -117,7 +117,7 @@ add_library(lume-native-clock STATIC
   platform/windows/clock_runtime.cpp
 )
 target_include_directories(lume-native-clock PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-native-clock PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-native-clock PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-native-clock PUBLIC lume-widget-material PRIVATE lume-core lume-widget-ui d2d1 dwrite windowscodecs ole32 gdiplus user32 gdi32 uuid shell32)
 lume_enable_native_warnings(lume-native-clock)
 find_program(LUME_POWERSHELL NAMES pwsh powershell REQUIRED)
@@ -138,14 +138,14 @@ lume_enable_native_warnings(lume-widget-material)
 
 add_library(lume-widget-window STATIC platform/windows/widget_ui/native_widget_window.cpp)
 target_include_directories(lume-widget-window PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-widget-window PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-widget-window PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-widget-window PUBLIC lume-core lume-widget-ui lume-widget-material PRIVATE user32 gdi32 shell32 shcore)
 lume_enable_native_warnings(lume-widget-window)
 
 add_library(lume-music-desktop-controls STATIC platform/windows/music_desktop_controls.cpp)
 target_include_directories(lume-music-desktop-controls PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(lume-music-desktop-controls PRIVATE
-  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+  UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-music-desktop-controls PUBLIC lume-widget-window
   PRIVATE lume-music-library lume-music-accounts runtimeobject shcore crypt32 windowscodecs ole32 uuid comctl32)
 lume_enable_native_warnings(lume-music-desktop-controls)
@@ -160,7 +160,7 @@ lume_enable_native_warnings(lume-pomodoro-view)
 
 add_library(lume-moments-player STATIC platform/windows/moments/moments_player.cpp)
 target_include_directories(lume-moments-player PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-moments-player PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-moments-player PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 # Media Foundation itself is loaded at run time (see the source); only its
 # interface identifiers are linked.
 target_link_libraries(lume-moments-player PUBLIC lume-widget-window PRIVATE mfuuid windowscodecs ole32)
@@ -196,7 +196,7 @@ lume_enable_native_warnings(lume-performance-view)
 
 add_library(lume-organizer-view STATIC platform/windows/organizer/organizer_view.cpp platform/windows/organizer/organizer_motion.cpp platform/windows/organizer/organizer_text.cpp platform/windows/organizer/organizer_icons.cpp platform/windows/organizer/organizer_icon_client.cpp platform/windows/organizer/organizer_drop_target.cpp platform/windows/organizer/shell_drag.cpp)
 target_include_directories(lume-organizer-view PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-organizer-view PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-organizer-view PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-organizer-view PUBLIC lume-widget-ui lume-core PRIVATE lume-platform-windows normaliz shell32 windowscodecs ole32 uuid)
 lume_enable_native_warnings(lume-organizer-view)
 add_dependencies(lume-organizer-view LumeIconHost)
@@ -219,7 +219,7 @@ add_library(lume-native-calendar STATIC
 )
 target_include_directories(lume-native-calendar PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(lume-native-calendar SYSTEM PRIVATE "${LUME_WEBVIEW2_PACKAGE}/build/native/include")
-target_compile_definitions(lume-native-calendar PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-native-calendar PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-native-calendar PUBLIC lume-core PRIVATE lume-widget-ui lume-widget-material lume-window-surface d2d1 dwrite windowscodecs ole32 gdiplus user32 gdi32 uuid comctl32 imm32 shcore dwmapi shell32)
 lume_enable_native_warnings(lume-native-calendar)
 
@@ -236,7 +236,7 @@ add_library(lume-page-window STATIC
 target_include_directories(lume-page-window PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(lume-page-window SYSTEM PRIVATE "${LUME_WEBVIEW2_PACKAGE}/build/native/include")
 target_compile_definitions(lume-page-window PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
-target_compile_definitions(lume-page-window PUBLIC _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-page-window PUBLIC _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-page-window PRIVATE lume-core lume-window-surface lume-widget-ui lume-ui-integrity lume-platform-windows user32 gdi32 ole32 shell32 uuid dwmapi psapi shcore)
 lume_enable_native_warnings(lume-page-window)
 
@@ -246,7 +246,7 @@ add_library(lume-native-reminder STATIC
   platform/windows/reminder/local_reminder_runtime.cpp
 )
 target_include_directories(lume-native-reminder PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_definitions(lume-native-reminder PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601 WINVER=0x0601)
+target_compile_definitions(lume-native-reminder PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 target_link_libraries(lume-native-reminder PUBLIC lume-core PRIVATE lume-widget-ui gdiplus user32 gdi32 shell32)
 lume_enable_native_warnings(lume-native-reminder)
 

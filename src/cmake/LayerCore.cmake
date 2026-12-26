@@ -2,14 +2,7 @@
 # Statements keep their original relative order; a library sits in the highest
 # layer any of its sources belong to.
 
-# Link-time shims for Win8+/WinRT imports (compiled without the force-included
-# compatibility header so the shim can define the imported symbol names).
-add_library(lume-win7-link-shims OBJECT platform/windows/lume_win7_link_shims.cpp)
-target_compile_definitions(lume-win7-link-shims PRIVATE LUME_WIN7_COMPAT_H=1)
-
 add_library(lume-core STATIC
-  platform/windows/lume_win7_compat.cpp
-  $<TARGET_OBJECTS:lume-win7-link-shims>
   core/diagnostics/diagnostics.cpp
   core/radial/radial_menu.cpp
   core/dock/dock_model.cpp
