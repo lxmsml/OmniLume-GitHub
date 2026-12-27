@@ -8,7 +8,7 @@
 > 本软件按“现状”提供，不提供任何明示或默示担保，使用产生的直接或间接损失由使用者自行承担。
 
 OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美化能力整合在一起，并提供 Windows 7 / 10 / 11 的多系统版本。
-**v1.1** 是基于官方 **Lume Desktop 1.1.7** 重新制作的多系统版本：Win10/11 使用官方 1.1.7 完整文件；Win7 使用同一份 1.1.7 源码做兼容适配；并回补了右上角音乐入口与内置音乐页面。
+**v1.2** 基于官方 **Lume Desktop 1.1.7** 制作：Win10/11 使用官方 1.1.7 完整文件；Win7 使用同一份 1.1.7 源码做兼容适配；并在 v1.1 基础上新增 11 种界面语言、修复汽水音乐连接后无法播放的问题。
 
 ## 支持系统
 
@@ -17,21 +17,28 @@ OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美�
 - **Windows 11 64 位**：使用 `OmniLume-Win10-11完整版`；完整功能，真实液态玻璃需系统支持（官方要求 Windows 11 25H2+ 及个性化材质体验）。
 - 仅支持 64 位系统；Win7 未在真实 Windows 7 实机上完成全部功能验收，低配机器请自行测试。
 
-## v1.1 发布文件
+## v1.2 发布文件
 
-- `OmniLume-v1.1-Windows.zip`：统一压缩包，解压后为 `OmniLume-v1.1-Windows` 文件夹，内含：
+- `OmniLume-v1.2-Windows.zip`：统一压缩包，解压后为 `OmniLume-v1.2-Windows` 文件夹，内含：
   - `OmniLume-Win10-11完整版/`：Windows 10 / 11 可直接运行的完整目录（含音乐功能）
   - `OmniLume-Win7版/`：Windows 7 SP1 64 位兼容目录
   - `版本说明-请先读.txt`：版本说明与免责声明
-- `OmniLume-Setup-1.1.7.exe`：多系统自动识别安装包（Win7 / Win10 / Win11，自动展示对应系统功能须知）。
+- `OmniLume-Setup-1.2.exe`：多系统自动识别安装包（Win7 / Win10 / Win11，自动展示对应系统功能须知）。
 - 所有文件放在 GitHub Releases，不提交到普通 Git 历史；`SHA256SUMS.txt` 随 Release 提供。
 
-### v1.1 主要变化
+### v1.2 主要变化
 
-- **基线升级**：从 Lume Desktop 1.1.6 切换到 **官方 Lume Desktop 1.1.7** 完整源码与官方 1.1.7 发布文件。
-- **恢复音乐功能**：官方 1.1.7 停用了内置 Folia 在线播放器；本构建回补了 1.1.6 音乐运行时 `music-runtime/`，使用 1.1.7 源码重新编译 `LumeMusicHost.exe`，并恢复右上角“音乐”按钮、音乐页面、本地音乐导入、在线音乐平台入口（QQ 音乐 / 网易云 / 酷狗 / 汽水）和桌面音乐组件。
-- **Win7 兼容适配**：基于同一份 1.1.7 源码移植 Win7 兼容层，保留任务栏/动态岛/壁纸等主功能，对 Win7 不可用接口做降级；优先保证功能完整，其次兼顾低配运行。
-- **多系统安装器**：安装程序自动检测 Windows 版本，展示对应可用/不可用功能须知，支持 `/FORCEOS=win7|win10|win11` 测试参数。
+- **多语言界面（重点）**：设置页“语言”下拉从 3 种扩展为 11 种：简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Português、Русский、Italiano。
+  - 设置页、标题栏、账户菜单、弹窗、诊断页、灵动岛缩略图与音乐播放错误提示均接入本地化；
+  - 新增 `ui/i18n-packs.js` 离线翻译包（8 种新语言各 136 条核心文案），不联网、不调用在线翻译服务；
+  - 缺失的长尾文案自动回退英文，非中文语言的原生菜单/对话框也统一走英文回退，不会退回中文。
+- **修复汽水音乐无音源（重点）**：汽水音乐旧接口不再返回 `player_info`，导致所有歌曲 resolve 失败并提示“没有音乐源/暂未提供可播放音源”。
+  - 现在当汽水 `audio` 请求失败时，自动读取公开分享页 `music.douyin.com/qishui/share/track` 的 `_ROUTER_DATA.track_page.audioWithLyricsOption.url` 作为回退音源；
+  - 只接受 HTTPS 且域名属于抖音/汽水媒体域名列表的明文音频地址，不触碰加密/受保护音源，不绕过付费或版权保护；
+  - 已在本机用汽水音乐账号实测 3 首歌曲均返回可播放地址，媒体请求 HTTP 206、`audio/mp4`。
+- **重新构建**：Win10/11 与 Win7 两棵 1.1.7 源码树同步修改并重新编译 `LumeShell.exe`；两个发布目录的 UI 均为 716 个文件（新增 `i18n-packs.js`），启动自检 `ui-verified files=716 damaged=0`。
+- **安装器**：更新为 `lume-multios-1.2.iss` / `OmniLume-Setup-1.2.exe`，版本号 1.2，安装前须知补充多语言与汽水音乐修复说明。
+- **v1.1 已有内容继续保留**：官方 Lume Desktop 1.1.7 基线、右上角音乐入口与内置 Folia 音乐播放器（QQ 音乐 / 网易云 / 酷狗 / 汽水）、Win7 兼容适配、多系统自动识别安装器。
 
 ## 仓库结构
 
@@ -39,8 +46,9 @@ OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美�
 |---|---|
 | `src/` | 历史快照：Lume Desktop 1.1.6 源码（保留用于 v1.0.0 对照） |
 | `patches/omnilume-1.1.7-win7-music.patch` | v1.1 的 1.1.7 音乐回补 + Win7 兼容补丁（相对于上游 v1.1.7 源码） |
+| `patches/omnilume-1.2-changed-files.zip` | v1.2 相对 v1.1 修改/新增的 17 个源码文件覆盖包（多语言 + 汽水音乐修复） |
 | `patches/win7-compat.patch` | v1.0.0 的 1.1.6 Win7 兼容补丁（历史保留） |
-| `installer/` | 当前/历史 Inno Setup 安装脚本、OmniLume 图标与品牌脚本 |
+| `installer/` | 当前/历史 Inno Setup 安装脚本（v1.2 使用 `lume-multios-1.2.iss`）、OmniLume 图标与品牌脚本 |
 | `release-assets/` | Release 附件与 `SHA256SUMS.txt`（大文件不进入 Git 历史） |
 | `docs/` | 安装包说明与移植说明 |
 | `LICENSE` / `THIRD-PARTY.md` | AGPL-3.0 许可证与第三方组件说明 |
@@ -49,22 +57,23 @@ OmniLume 把壁纸、Dock、灵动岛、桌面组件、音乐卡片等桌面美�
 
 ## 源码与构建
 
-v1.1 对应上游源码：**Lume Desktop v1.1.7**（源码提交 `f1711d705f760070d8e2162026c8114359aaddac`）：
+v1.2 对应上游源码：**Lume Desktop v1.1.7**（源码提交 `f1711d705f760070d8e2162026c8114359aaddac`）：
 <https://github.com/HloongDev/Lumedesktop/tree/v1.1.7>
 
 1. 取得上游 v1.1.7 源码。
-2. 应用本仓库补丁：`git apply patches/omnilume-1.1.7-win7-music.patch`（包含音乐回补与 Win7 兼容改动）。
-3. Win10/11 完整版可按下述步骤构建 `LumeShell` / `LumeMusicHost`，或直接使用官方 1.1.7 发布文件并替换 `ui/app.js`、`ui/state.js` 与 `LumeMusicHost.exe`、补充 `music-runtime/`。
-4. Win7 版使用 MSVC + Windows SDK 10.0.26100 + CMake + Ninja 配置 `native-rebuild` 并编译 `LumeShell`、`LumeMusicHost`、`LumeLauncher`、`LumeIconHost` 等目标。
-5. 使用 `installer/apply-branding.ps1` 写入 OmniLume 图标与版本信息，再用 Inno Setup 编译 `installer/lume-multios-1.1.7.iss`。
+2. 应用 v1.1 补丁：`git apply patches/omnilume-1.1.7-win7-music.patch`（包含 1.1.7 音乐回补与 Win7 兼容改动）。
+3. 解压 `patches/omnilume-1.2-changed-files.zip`，将其中的 `native-rebuild/` 覆盖到源码根目录（Win10/11 与 Win7 两棵源码树使用同一批修改文件；词典在 `ui/i18n-packs.js`）。
+4. Win10/11 完整版用 MSVC + Windows SDK 10.0.26100 + CMake + Ninja 编译 `LumeShell`、`LumeMusicHost`；Win7 版使用同一套配置编译 `LumeShell`。
+5. 使用 `installer/apply-branding.ps1` 写入 OmniLume 图标与版本信息，再用 Inno Setup 编译 `installer/lume-multios-1.2.iss`。
+6. 将更新后的 `ui/`（716 个文件，不含 `payload-manifest.txt`）同时放入 `ui/` 与 `ui-recovery/`，并同步 `music-runtime/vendor/folia/electron/qishui/qishuiApiBridge.cjs`。
 
-> 说明：仓库中的 `src/` 仍为 v1.0.0 对应的 1.1.6 快照；v1.1 的相对应源码 = 上游 v1.1.7 源码 + 上述补丁（补丁内容包含全部修改/新增源码文件）。
+> 说明：仓库中的 `src/` 仍为 v1.0.0 对应的 1.1.6 快照；v1.2 对应源码 = 上游 v1.1.7 源码 + `omnilume-1.1.7-win7-music.patch` + `omnilume-1.2-changed-files.zip`。
 
 ## 出处与许可
 
 - **原版项目：Lume Desktop**（作者 HloongDev，<https://github.com/HloongDev/Lumedesktop>）
   - v1.0.0 使用源码快照：1.1.6，commit `a38f30bf86b495d70ab45ba488acd088090ac44e`
-  - v1.1 使用源码基线：1.1.7，tag `v1.1.7`，源码提交 `f1711d705f760070d8e2162026c8114359aaddac`
+  - v1.1 / v1.2 使用源码基线：1.1.7，tag `v1.1.7`，源码提交 `f1711d705f760070d8e2162026c8114359aaddac`
   - 官方 1.1.7 安装包校验 SHA-256：`7042f5e4d62e28837beb8357e4211d36e720e3e4dc7dcc032a14dfd94177e1fb`
 - **主要参考的社区修改版：Lume Personal Preview（Lume Desktop 社区修改版 V7，版本 1.1.5.7）**（作者 C666249，<https://github.com/C666249/Lume-Personal-Preview>）
   - 本项目在 Win7 兼容移植与多插件整合方案上参考了 Lume Personal Preview；v1.1 的 Win7 兼容补丁已迁移到官方 1.1.7 源码树。

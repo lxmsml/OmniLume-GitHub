@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory = $true)][string[]]$Directory,
     [string]$IconPath = (Join-Path $PSScriptRoot 'omnilume.ico'),
     [string]$AssetsDir = (Join-Path $PSScriptRoot 'assets'),
-    [string]$RceditPath = (Join-Path $PSScriptRoot '..\tools\rcedit-x64.exe')
+    [string]$RceditPath = (Join-Path $PSScriptRoot 'rcedit-x64.exe'),
+    [string]$Version = '1.2'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,12 +17,13 @@ if (-not (Test-Path -LiteralPath $rceditPath -PathType Leaf)) { throw "rcedit no
 $targets = @(
     @{ Name = 'LumeShell.exe'; Description = 'OmniLume Desktop' },
     @{ Name = 'LumeLauncher.exe'; Description = 'OmniLume Launcher' },
-    @{ Name = 'LumeMusicHost.exe'; Description = 'OmniLume Music Host' },
     @{ Name = 'LumeIconHost.exe'; Description = 'OmniLume Icon Host' },
+    @{ Name = 'LumeMusicHost.exe'; Description = 'OmniLume Music Host' },
     @{ Name = 'LumeMinimizeHost32.exe'; Description = 'OmniLume Minimize Helper (32-bit)' },
     @{ Name = 'LumeMinimizeHost64.exe'; Description = 'OmniLume Minimize Helper (64-bit)' }
 )
 
+$fileVersion = "$Version.0"
 foreach ($dir in $Directory) {
     $root = [IO.Path]::GetFullPath($dir)
     if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw "Directory not found: $root" }
@@ -42,14 +44,14 @@ foreach ($dir in $Directory) {
         if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { continue }
         & $rceditPath $exe `
             --set-icon $iconPath `
-            --set-file-version '1.1.6.0' `
-            --set-product-version '1.1.6' `
+            --set-file-version $fileVersion `
+            --set-product-version $Version `
             --set-version-string 'CompanyName' 'OmniLume' `
             --set-version-string 'ProductName' 'OmniLume' `
             --set-version-string 'FileDescription' $target.Description `
             --set-version-string 'LegalCopyright' 'Based on Lume Desktop (AGPL-3.0); OmniLume modifications.' | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "rcedit failed for $exe (exit $LASTEXITCODE)" }
         $v = (Get-Item -LiteralPath $exe).VersionInfo
-        Write-Output ("{0}: icon+branding ok | Product={1} | Company={2}" -f $target.Name, $v.ProductName, $v.CompanyName)
+        Write-Output ("{0}: icon+branding ok | Product={1} | FileVersion={2}" -f $target.Name, $v.ProductName, $v.FileVersion)
     }
 }

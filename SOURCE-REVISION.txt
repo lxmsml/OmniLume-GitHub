@@ -1,4 +1,4 @@
-当前发布版本：OmniLume v1.1（客户端版本 1.1.7）
+当前发布版本：OmniLume v1.2（客户端版本 1.2，上游基线 1.1.7）
 
 上游项目：Lume Desktop（https://github.com/HloongDev/Lumedesktop）
 上游版本：1.1.7（tag v1.1.7）
@@ -7,12 +7,23 @@
 Win10/11 官方发布文件：https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.7/LumeSetup-1.1.7.exe
 官方安装包 SHA-256：7042f5e4d62e28837beb8357e4211d36e720e3e4dc7dcc032a14dfd94177e1fb
 
-v1.1 相对上游 v1.1.7 的全部源码修改/新增（音乐功能回补 + Win7 兼容适配）：
-patches/omnilume-1.1.7-win7-music.patch
-应用方式：在上游 v1.1.7 源码根目录执行 git apply patches/omnilume-1.1.7-win7-music.patch
+v1.2 相对上游 v1.1.7 的全部源码修改/新增：
+1. patches/omnilume-1.1.7-win7-music.patch
+   内容：v1.1 音乐功能回补 + Win7 兼容适配。
+   应用方式：在上游 v1.1.7 源码根目录执行 git apply patches/omnilume-1.1.7-win7-music.patch
+2. patches/omnilume-1.2-changed-files.zip
+   内容：v1.2 相对 v1.1 修改/新增的 17 个源码文件覆盖包，包括：
+   - 11 种界面语言支持：ui/localization.js、ui/i18n-packs.js（新增离线词典）、
+     ui/application-settings.js、ui/settings-account-protocol.js、ui/titlebar.js、ui/account.js、
+     ui/lume-modal.js、ui/diagnostics.js、ui/island-styles.js、ui/music.js
+   - 原生层语言校验与英文回退：core/application_settings/application_settings.h、
+     core/application_settings/preferences_codec.cpp、core/application_settings/service.cpp、
+     core/ui/application_settings_page_protocol.cpp、apps/shell/desktop_application.cpp、
+     apps/shell/application_settings_session.cpp
+   - 汽水音乐公开分享页音源回退：music-runtime/vendor/folia/electron/qishui/qishuiApiBridge.cjs
+   应用方式：先应用 v1.1 补丁，再把本压缩包内 native-rebuild/ 覆盖到源码根目录（Win10/11 与 Win7 两棵树使用同一批文件）。
+3. 本版本构建使用 MSVC + Windows SDK 10.0.26100 + CMake + Ninja，重新编译 LumeShell.exe（Win10/11 与 Win7），并同步更新 ui/、ui-recovery/ 与 music-runtime 桥接文件。
 
-历史版本 v1.0.0：
-  客户端版本：1.1.6
-  源码提交：a38f30bf86b495d70ab45ba488acd088090ac44e
-  Win7 兼容改造：patches/win7-compat.patch
-  仓库 src/ 仍保留 1.1.6 源码快照用于历史对照。
+历史版本：
+- v1.1：客户端版本 1.1.7；源码 = 上游 v1.1.7 + patches/omnilume-1.1.7-win7-music.patch；新增音乐回补、Win7 兼容与多系统安装器。
+- v1.0.0：客户端版本 1.1.6；源码提交 a38f30bf86b495d70ab45ba488acd088090ac44e；Win7 兼容改造：patches/win7-compat.patch；仓库 src/ 仍保留 1.1.6 源码快照用于历史对照。
