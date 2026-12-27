@@ -1,29 +1,55 @@
-当前发布版本：OmniLume v1.2（客户端版本 1.2，上游基线 1.1.7）
+当前发布版本：OmniLume v1.3（客户端版本 1.3，上游基线 1.1.6，Windows 10/11 64 位）
 
 上游项目：Lume Desktop（https://github.com/HloongDev/Lumedesktop）
-上游版本：1.1.7（tag v1.1.7）
-源码提交：f1711d705f760070d8e2162026c8114359aaddac
-上游源码树：https://github.com/HloongDev/Lumedesktop/tree/v1.1.7
-Win10/11 官方发布文件：https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.7/LumeSetup-1.1.7.exe
-官方安装包 SHA-256：7042f5e4d62e28837beb8357e4211d36e720e3e4dc7dcc032a14dfd94177e1fb
+上游版本：1.1.6
+源码提交：a38f30bf86b495d70ab45ba488acd088090ac44e
+说明：v1.3 以仓库 src/ 中的官方 1.1.6 源码快照为基线，恢复原版界面结构，不包含 v1.2 的 1.1.7/Win7 改动。
 
-v1.2 相对上游 v1.1.7 的全部源码修改/新增：
-1. patches/omnilume-1.1.7-win7-music.patch
-   内容：v1.1 音乐功能回补 + Win7 兼容适配。
-   应用方式：在上游 v1.1.7 源码根目录执行 git apply patches/omnilume-1.1.7-win7-music.patch
-2. patches/omnilume-1.2-changed-files.zip
-   内容：v1.2 相对 v1.1 修改/新增的 17 个源码文件覆盖包，包括：
-   - 11 种界面语言支持：ui/localization.js、ui/i18n-packs.js（新增离线词典）、
-     ui/application-settings.js、ui/settings-account-protocol.js、ui/titlebar.js、ui/account.js、
-     ui/lume-modal.js、ui/diagnostics.js、ui/island-styles.js、ui/music.js
-   - 原生层语言校验与英文回退：core/application_settings/application_settings.h、
-     core/application_settings/preferences_codec.cpp、core/application_settings/service.cpp、
-     core/ui/application_settings_page_protocol.cpp、apps/shell/desktop_application.cpp、
-     apps/shell/application_settings_session.cpp
-   - 汽水音乐公开分享页音源回退：music-runtime/vendor/folia/electron/qishui/qishuiApiBridge.cjs
-   应用方式：先应用 v1.1 补丁，再把本压缩包内 native-rebuild/ 覆盖到源码根目录（Win10/11 与 Win7 两棵树使用同一批文件）。
-3. 本版本构建使用 MSVC + Windows SDK 10.0.26100 + CMake + Ninja，重新编译 LumeShell.exe（Win10/11 与 Win7），并同步更新 ui/、ui-recovery/ 与 music-runtime 桥接文件。
+v1.3 相对上游 1.1.6 的全部源码修改/新增：
+patches/omnilume-1.3-changed-files.zip
+  内容：相对 1.1.6 基线修改/新增的 54 个源码文件覆盖包（解压后 native-rebuild/ 覆盖到源码根目录）：
+  - 原生多语言与实时切换核心（新增）：
+    platform/windows/widget_ui/widget_language.h / widget_language.cpp
+    platform/windows/calendar/locale_holidays.h（本地节日库，header-only）
+  - 原生窗口与卡片实时广播：
+    platform/windows/widget_ui/native_widget_window.h / native_widget_window.cpp
+    apps/shell/desktop_application.cpp、weather_session.cpp、island_adapter.cpp、
+    organizer_session.cpp、today_todo_session.cpp、application_settings_session.cpp
+    platform/windows/calendar/native_calendar_window.h / native_calendar_window.cpp
+    platform/windows/clock/native_clock_window.cpp
+  - 卡片本地化与当地节日：
+    platform/windows/calendar/calendar_renderer.cpp、calendar_day_tooltip.h、
+    calendar_month_picker.cpp、calendar_todo_view.cpp、native_calendar_todos.cpp
+    platform/windows/clock/clock_renderer.cpp
+    platform/windows/weather/weather_view.h / weather_view.cpp、weather_styles.cpp、weather_tooltip.cpp
+    platform/windows/almanac/almanac_view.h / almanac_view.cpp
+    platform/windows/countdown/countdown_view.cpp
+    platform/windows/pomodoro/pomodoro_view.h / pomodoro_view.cpp
+    platform/windows/performance/performance_view.cpp
+    platform/windows/today_todo/today_todo_view.cpp
+    platform/windows/organizer/organizer_view.cpp
+    platform/windows/music_desktop_controls.cpp
+    core/calendar/calendar_model.h、calendar_types.h
+    core/application_settings/application_settings.h、preferences_codec.cpp、service.cpp
+    core/ui/application_settings_page_protocol.cpp
+  - Web UI 多语言与组件目录：
+    ui/i18n-packs.js（新增 8 种语言离线词典、组件目录与灵动岛词条）
+    ui/catalog.js（组件目录说明本地化）
+    ui/localization.js、application-settings.js、settings-account-protocol.js、account.js、
+    titlebar.js、lume-modal.js、diagnostics.js、control-center.js、todo-editor.js、app.css、settings-frame.css
+  - 构建与音乐：
+    cmake/LayerPlatform.cmake
+    music-runtime/vendor/folia/electron/qishui/qishuiApiBridge.cjs（沿用 v1.2 的汽水音乐公开分享页回退）
+
+v1.3 构建环境：
+- MSVC 2022 Build Tools + Windows SDK 10.0.26100 + CMake + Ninja
+- 预设：windows-release；构建命令：cmake --build E:\LumeWin11\build\win10-116 --target LumeShell --parallel 3
+- 产物：LumeShell.exe（10,521,088 字节，品牌化前）；经 installer/apply-branding.ps1 -Version 1.3 写入图标与版本信息。
+- 安装包：Inno Setup 6 编译 installer/lume-1.1.6-1.3.iss。
 
 历史版本：
-- v1.1：客户端版本 1.1.7；源码 = 上游 v1.1.7 + patches/omnilume-1.1.7-win7-music.patch；新增音乐回补、Win7 兼容与多系统安装器。
-- v1.0.0：客户端版本 1.1.6；源码提交 a38f30bf86b495d70ab45ba488acd088090ac44e；Win7 兼容改造：patches/win7-compat.patch；仓库 src/ 仍保留 1.1.6 源码快照用于历史对照。
+- v1.2：客户端版本 1.2，上游 Lume Desktop 1.1.7（tag v1.1.7，commit f1711d705f760070d8e2162026c8114359aaddac）；
+  修改 = patches/omnilume-1.1.7-win7-music.patch + patches/omnilume-1.2-changed-files.zip；
+  提供 Win7/Win10/Win11 多系统版与汽水音乐音源回退。
+- v1.1：上游 1.1.7 + 音乐回补 + Win7 兼容 + 多系统安装器。
+- v1.0.0：上游 1.1.6（commit a38f30bf86b495d70ab45ba488acd088090ac44e），Win7 兼容改造：patches/win7-compat.patch。
