@@ -1,56 +1,47 @@
-当前发布版本：OmniLume v1.4（客户端版本 1.4；多系统整合发布：Windows 10/11 完整版 + Windows 7 兼容版）
+当前发布版本：OmniLume v1.4.5（客户端版本 1.4.5；v1.4 的补丁修订版：Windows 10/11 完整版 + Windows 7 兼容版）
 
 上游项目：Lume Desktop（https://github.com/HloongDev/Lumedesktop）
 1) Windows 10/11 完整版基线：Lume Desktop 1.1.6
    源码提交：a38f30bf86b495d70ab45ba488acd088090ac44e
-   以仓库 src/ 中的官方 1.1.6 源码快照为基线；v1.4 在其上累积 v1.3 的全部修改并新增 v1.4 根因修复与性能优化。
-   全部源码修改/新增：patches/omnilume-1.4-changed-files.zip（67 个文件，解压后 native-rebuild/ 覆盖到 1.1.6 源码根目录）
+   以仓库 src/ 中的官方 1.1.6 源码快照为基线；v1.4.5 在其上累积 v1.3、v1.4 的全部修改并新增 v1.4.5 修复。
+   全部源码修改/新增：patches/omnilume-1.4.5-changed-files.zip（76 个文件，解压后 native-rebuild/ 覆盖到 1.1.6 源码根目录）
 
 2) Windows 7 兼容版基线：Lume Desktop 1.1.7（tag v1.1.7，commit f1711d705f760070d8e2162026c8114359aaddac）
    以 v1.2 的 1.1.7 Win7 兼容源码树为基线（包含 11 种界面语言、Win7 兼容层、汽水音乐公开分享页音源回退）；
-   v1.4 在该树上的增量修改：patches/omnilume-1.4-win7-changed-files.zip（14 个文件，解压后 native-rebuild/ 覆盖到 v1.2 Win7 源码根目录）
+   v1.4.5 在该树上的增量修改：patches/omnilume-1.4.5-win7-changed-files.zip（41 个文件，解压后 native-rebuild/ 覆盖到 v1.2 Win7 源码根目录）
 
-v1.4 相对 v1.3 的关键修改（Win10/11 1.1.6 分支，亦同步到 Win7 1.1.7 分支）：
-- 新增 platform/windows/library_loader_compat.h：LoadLibraryCompatW 在 Win7 SP1 未安装 KB2533623、
-  LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_*) 返回 ERROR_INVALID_PARAMETER(0x80070057) 时回退到
-  LOAD_WITH_ALTERED_SEARCH_PATH 或 LoadLibraryW；替换全部生产代码加载点（WebView2Loader、notes、weather/icu、
-  update_notification/shcore、moments/mfplat+mfreadwrite、minimize host/hook、widget material、diagnostic、
-  music background、self_check 共 11 个文件）。
-- platform/windows/webview_page_window.cpp：WebView2 启动超时 15s → 45s；通过
-  CoreWebView2EnvironmentOptions 传入降后台/降内存参数，并显式声明兼容 WebView2 109.0.1518.0；
-  （未禁用 CalculateNativeWinOcclusion，保留 WebView2 的窗口遮挡节流。）
-- apps/shell/desktop_application.cpp：
-  * 外部音乐无活动时轮询降为约每 3 秒一次，有活动仍每秒响应；
-  * 新增 MaybeTrimIdleMemory（复用 1 秒 UI 定时器）：Lume 不在前台或最小化且未播放音乐时立即回收一次，
-    后台期间每 60 秒再回收一次（SetProcessWorkingSetSize + TrimWebViewProcessWorkingSets），不影响前台卡片与动画；
-  * 灵动岛收起且只显示日期/时钟时不再每秒整帧重绘，改为分钟/日期变化、展开、翻页动画或秒级紧凑组件时重绘。
-    （platform/windows/dynamic_island/island_window.cpp：CompactNeedsSecond + TickTimer 条件重绘）
+v1.4.5 相对 v1.4 的关键修改（Win10/11 1.1.6 分支与 Win7 1.1.7 分支同步）：
+- platform/windows/dynamic_island/island_window.cpp：
+  * TuckedSliver 6 → 10，加宽收起后顶部露出边缘；
+  * 收起状态点击圆角边缘超出形状命中区域时仍按展开点击处理（WM_LBUTTONDOWN 设 pressed=0 并 Hover(true)+SetCapture；WM_LBUTTONUP 对 hit==0 且未展开时放行），解决顶部点击唤不起。
+- core/desktop_icons/desktop_icons_policy.cpp：Policy::Attached 不再继承上次手动隐藏状态；桌面图标不可见时返回 ShowManually。
+- apps/shell/desktop_icons_session.cpp：Restore 自动清除上次 manuallyHidden 并写回配置；IconsEnable 后立即 SetManualVisible(false) 隐藏图标；新增 IconsToggleNow 命令；禁用功能时清除 manuallyHidden。
+- platform/windows/desktop_icons/desktop_icons_runtime.h/.cpp：新增 ToggleManual / SetManualVisible 一次性显隐命令（Manual mode: 1=toggle, 2=hide, 3=show），保存 manuallyHidden。
+- core/ui/page_bridge.h/.cpp、ui/component-settings-commands.js、ui/bridge.js：新增 icons|toggleNow 命令。
+- ui/desktop-icons.js：详情页新增“立即隐藏桌面图标 / 恢复桌面图标”按钮，开关开启立即隐藏、关闭立即恢复。
+- Windows 7 兼容修复公开：UI 内联 SVG 图标（缺 Segoe Fluent/MDL2 字体时按钮不再变方块）；folia_music_runtime.cpp 设置 NODE_SKIP_PLATFORM_CHECK=1（配合随包修补的 LumeMusicProviderHost 与 LumeW7A/LumeW7K 代理 DLL）；新增 platform/windows/winhttp_compat.h 并替换 8 个文件的 9 处 WinHttpOpen；SMTC 不可用提示改为应用内播放不受影响。
 
-v1.4 构建环境：
+v1.4.5 构建环境：
 - MSVC 2022 Build Tools + Windows SDK 10.0.26100 + CMake + Ninja
 - Win10/11：cmake --build E:\LumeWin11\build\win10-116 --target LumeShell --parallel 3
-  （源：E:\LumeWin11\source-1.1.6\native-rebuild；品牌化前 LumeShell.exe 10,544,128 字节）
+  （源：E:\LumeWin11\source-1.1.6\native-rebuild；品牌化前 LumeShell.exe 10,545,664 字节）
 - Win7 兼容：cmake --build E:\LumeWin11\build\win7 --target LumeShell --parallel 3
-  （源：E:\LumeWin11\source-1.1.7-win7\native-rebuild；品牌化前 LumeShell.exe 10,895,872 字节）
-- 品牌化：installer/apply-branding.ps1 -Directory <两套运行目录> -Version 1.4，写入 OmniLume 图标与版本信息 1.4.0。
-- 安装包：Inno Setup 6.7.4 编译 installer/lume-multios-1.4.iss，自动识别 Windows 7/Win10/Win11 并安装对应分支（输出 OmniLume-Setup-1.4.exe）。
+  （源：E:\LumeWin11\source-1.1.7-win7\native-rebuild；品牌化前 LumeShell.exe 10,898,944 字节）
+- 品牌化：installer/apply-branding.ps1 -Directory <两套运行目录> -Version 1.4.5，写入 OmniLume 图标与版本信息 1.4.5.0。
+- 安装包：Inno Setup 6.7.4 编译 installer/lume-multios-1.4.5.iss，自动识别 Windows 7/Win10/Win11 并安装对应分支（输出 OmniLume-Setup-1.4.5.exe）。
 
-v1.4 验证记录摘要：
-- Win10 22H2 本机（i7-7500U / 8GB / HDD）：部署 v1.4 后本机启动成功，页面初始化 page-ready 11.5s；
-  最小化到后台：回收后工作集立即约 108MB、20 秒后约 237MB（v1.3 同口径约 600–670MB），私有提交约 376–421MB；
-  空闲 CPU 观测约 0.5–1.2s/20s（随 WebView2 遮挡状态波动）；
-  WebView2 子进程命令行确认已带降耗参数。
-- Win7 SP1 x64 VirtualBox 虚拟机（WebView2 109.0.1518.140，未安装 KB2533623）：
-  v1.4 Win7 LumeShell 成功启动；日志：ui-verified files=716 damaged=0、environment-ready 6.8s、
-  controller-ready 21.9s、navigation-complete 42.4s、page-ready 44.4s（处于 45s 新超时内）；
-  VM 内 LumeShell 与 WebView2 进程均运行。
-- 说明：Win7 兼容版的 11 种语言来自 1.2/1.1.7 分支；v1.3 的实时语言切换与当地节日算法修复只存在于 Win10/11 的 1.1.6 分支。
+v1.4.5 验证记录摘要：
+- Win10 22H2 本机（i7-7500U / 8GB / HDD）：LumeShell 启动成功，ui-verified files=708 damaged=0；
+  用鼠标实测：灵动岛顶部点击展开正常；图标隐藏开关关闭→图标可见、开启→图标立即隐藏；
+  图标隐藏详情页“立即隐藏桌面图标/恢复桌面图标”按钮往返生效；模拟手动隐藏后重启 Lume 图标自动恢复、manuallyHidden 重置为 false。
+- 安装包静默试装：Win10 分支 FORCEOS=win10 exit=0（7185 个文件，LumeShell FileVersion=1.4.5.0），卸载 exit=0；
+  Win7 分支 FORCEOS=win7 exit=0（7160 个文件，UI 717 个文件，含 music-runtime/LumeW7A.dll，LumeShell FileVersion=1.4.5.0），卸载 exit=0。
+- Win7 SP1 x64 虚拟机（WebView2 109.0.1518.140）：窗口按钮 SVG、音乐页宿主、WinHTTP 与 ui-verified 等兼容修复沿用此前验证；
+  v1.4.5 增量（灵动岛/桌面图标）本轮仅完成构建与安装包文件级核验，未重新进行 VM GUI 复测。
 
 历史版本：
-- v1.3：客户端版本 1.3，上游 1.1.6（commit a38f30bf...）；修改包 patches/omnilume-1.3-changed-files.zip（54 个文件）；
-  Windows 10/11 11 种语言实时切换 + 当地节日修复。
-- v1.2：客户端版本 1.2，上游 1.1.7（tag v1.1.7，commit f1711d70...）；
-  修改 = patches/omnilume-1.1.7-win7-music.patch + patches/omnilume-1.2-changed-files.zip；
-  提供 Win7/Win10/Win11 多系统版与汽水音乐音源回退。
+- v1.4：多系统整合版，Win7 根因加载回退、WebView2 109 兼容、45 秒首次等待、内存/CPU 优化；修改包 patches/omnilume-1.4-changed-files.zip（67 个文件）、patches/omnilume-1.4-win7-changed-files.zip（14 个文件）。
+- v1.3：客户端版本 1.3，上游 1.1.6（commit a38f30bf...）；修改包 patches/omnilume-1.3-changed-files.zip（54 个文件）；Windows 10/11 11 种语言实时切换 + 当地节日修复。
+- v1.2：客户端版本 1.2，上游 1.1.7（tag v1.1.7，commit f1711d70...）；修改 = patches/omnilume-1.1.7-win7-music.patch + patches/omnilume-1.2-changed-files.zip；提供 Win7/Win10/Win11 多系统版与汽水音乐音源回退。
 - v1.1：上游 1.1.7 + 音乐回补 + Win7 兼容 + 多系统安装器。
 - v1.0.0：上游 1.1.6（commit a38f30bf...），Win7 兼容改造：patches/win7-compat.patch。

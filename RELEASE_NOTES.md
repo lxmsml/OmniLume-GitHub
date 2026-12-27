@@ -1,4 +1,4 @@
-# OmniLume v1.4 — 多系统整合版（Win10/11 完整版 + Win7 兼容版；根因修复内存/CPU 优化）
+# OmniLume v1.4.5 — 多系统整合版补丁（Win10/11 完整版 + Win7 兼容版）
 
 > **非官方项目与免责声明**
 > 本项目是基于 **Lume Desktop** 的非官方第三方衍生构建，与 Lume Desktop 原作者及官方没有任何隶属、授权或合作关系，不代表官方发布。
@@ -9,61 +9,61 @@
 ## 出处与致谢
 
 - **原版项目：Lume Desktop**（作者：HloongDev；仓库：<https://github.com/HloongDev/Lumedesktop>）
-  - Win10/11 完整版基线：**Lume Desktop 1.1.6**（commit `a38f30bf86b495d70ab45ba488acd088090ac44e`），含 v1.3 多语言/节日修复。
+  - Win10/11 完整版基线：**Lume Desktop 1.1.6**（commit `a38f30bf86b495d70ab45ba488acd088090ac44e`），含 v1.3 多语言/节日修复与 v1.4 优化。
   - Win7 兼容版基线：**Lume Desktop 1.1.7**（tag `v1.1.7`，commit `f1711d705f760070d8e2162026c8114359aaddac`），沿用 v1.2 Win7 兼容源码树（11 种界面语言 + 汽水音乐回退）。
 - **主要参考的社区修改版：Lume Personal Preview**（作者：C666249；仓库：<https://github.com/C666249/Lume-Personal-Preview>）
   - 本项目在 Win7 兼容移植与多插件整合方案上参考了该社区修改版。
-- **本项目：OmniLume v1.4**（非官方衍生构建）
+- **本项目：OmniLume v1.4.5**（非官方衍生构建，v1.4 的补丁修订版）
 
 ## 发布附件
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
-| `OmniLume-v1.4-Windows.zip` | 298,695,090 字节（约 284.86 MiB） | `1AB0C2A630F9E3013F51716323CF4E248AFB6FAB5B2336C49B5F1580ACAE150C` |
-| `OmniLume-Setup-1.4.exe` | 210,592,486 字节（约 200.84 MiB） | `B97C431EE0C3309BC92BD06B5D9C4AFFAACD6B0CF3B6488CADF2E0FA63AB5E69` |
-| `omnilume-1.4-changed-files.zip` | 507,477 字节 | `6AE3B68898A1669DC0C2288FF5905D7AC62137628D5824197BFB69B08029557E` |
-| `omnilume-1.4-win7-changed-files.zip` | 187,719 字节 | `0D61F83E5E561B90F045D8EF78298066A885AD99A20404ED97C055CD9BE333C4` |
+| `OmniLume-v1.4.5-Windows.zip` | 296,081,624 字节（约 282.36 MiB） | `400BBF7FB9D8E05C2C2624E877A4BD6A2C708A913FD311DB27EFE3741769328C` |
+| `OmniLume-Setup-1.4.5.exe` | 210,641,238 字节（约 200.88 MiB） | `2E9A70FB2F138DE7B3C98FB39E5C63BFB83118775FAA94D957FF7354D8B6E358` |
+| `omnilume-1.4.5-changed-files.zip` | 546,187 字节 | `2E2D2826FB87DC086C9283E47E53F3419488762D9D11EAAC77D28F311271FBF8` |
+| `omnilume-1.4.5-win7-changed-files.zip` | 344,041 字节 | `9BBF8298AFB690C06AA9A704EEC81D0566FE04A90C25F8149C15B7750F824070` |
+| `SHA256SUMS.txt` | — | 上述 4 个附件校验值 |
 
-- `OmniLume-v1.4-Windows.zip`：绿色整合包，解压后含 `OmniLume-Win10-11完整版/`、`OmniLume-Win7兼容版/` 与 `版本说明-请先读.txt`。
-- `OmniLume-Setup-1.4.exe`：Inno Setup 多系统自动识别安装包（中文）。Windows 7 安装兼容版，Windows 10/11 安装完整版；两步安装须知按所检测系统显示可用/不可用功能。
-- `omnilume-1.4-changed-files.zip`：相对官方 1.1.6 基线的 67 个源码修改/新增文件，解压后 `native-rebuild/` 覆盖到 1.1.6 源码根目录可重建 Win10/11 版。
-- `omnilume-1.4-win7-changed-files.zip`：相对 v1.2 Win7（1.1.7）源码树的 14 个修改文件，覆盖后可重建 Win7 兼容版。
-- `SHA256SUMS.txt`：上述 4 个附件校验值。
+- `OmniLume-v1.4.5-Windows.zip`：绿色整合包，解压后含 `OmniLume-v1.4.5-Windows/OmniLume-Win10-11完整版/`、`OmniLume-v1.4.5-Windows/OmniLume-Win7兼容版/` 与 `版本说明-请先读.txt`。
+- `OmniLume-Setup-1.4.5.exe`：Inno Setup 多系统自动识别安装包（中文）。Windows 7 安装兼容版，Windows 10/11 安装完整版；两步安装须知按所检测系统显示可用/不可用功能。
+- `omnilume-1.4.5-changed-files.zip`：相对官方 1.1.6 基线的 76 个源码修改/新增文件，解压后 `native-rebuild/` 覆盖到 1.1.6 源码根目录可重建 Win10/11 版。
+- `omnilume-1.4.5-win7-changed-files.zip`：相对 v1.2 Win7（1.1.7）源码树的 41 个修改文件，覆盖后可重建 Win7 兼容版。
 
-## v1.4 主要改动
+## v1.4.5 主要改动（v1.4 的补丁修复）
 
-### 1. Windows 7 兼容根因修复（公开源码与 Win7 包同时生效）
+### 1. 灵动岛唤起修复
 
-- 新增 `platform/windows/library_loader_compat.h` 的 `LoadLibraryCompatW`：仅当 Win7 SP1 未安装 KB2533623、`LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_*)` 返回 `ERROR_INVALID_PARAMETER (0x80070057)` 时，回退到 `LOAD_WITH_ALTERED_SEARCH_PATH`（绝对路径）或 `LoadLibraryW`（系统 DLL 名）；其他错误与受支持系统保持原加载路径。
-- 替换全部生产代码加载点（11 个源文件）：WebView2Loader、笔记窗口、天气 ICU、更新通知/DPI、Media Foundation、最小化动画 Host/Hook、LumeGlass 材质、诊断报告、后台音乐、运行库自检、最小化辅助。
-- WebView2 首次启动等待 **15 秒 → 45 秒**，适配未打补丁或机械硬盘的慢速首次初始化。
-- 通过 `CoreWebView2EnvironmentOptions` 显式声明 `TargetCompatibleBrowserVersion=109.0.1518.0`，兼容 Win7 最后可用的 WebView2 Runtime 109。
-- 同一修复已合入 Win10/11 1.1.6 分支和 Win7 1.1.7 兼容分支，不只是本地测试机补丁。
+- 灵动岛收起后顶部露出边缘由 6 DIP 加宽到 10 DIP，更容易看到与点到。
+- 修复收起状态下点击胶囊底部圆角边缘被形状命中区域判定为空白、导致点击无效的问题；点击顶部边缘任意位置都能正常唤起并展开。
+- 鼠标进入顶部露出区域时恢复悬停状态并捕获鼠标，原有展开/收起动画与布局保持不变。
+- Win10 主机实测：鼠标移到顶部中央出现胶囊，直接点击顶部边缘即可正常展开。
 
-### 2. 内存（RAM）优化
+### 2. 桌面图标隐藏修复（普通用户可自助恢复）
 
-- WebView2 传入后台降耗参数：`--disable-background-networking --disable-component-update --disable-sync --disable-default-apps --disable-extensions --disable-breakpad --disable-domain-reliability --disable-client-side-phishing-detection --metrics-recording-only --no-first-run --renderer-process-limit=1 --js-flags=--max-old-space-size=96` 及未使用的翻译/媒体路由/推荐/自动填充等功能关闭；**不禁用 `CalculateNativeWinOcclusion`**，保留窗口遮挡节流。
-- 新增后台空闲工作集回收（`MaybeTrimIdleMemory`，复用现有 1 秒 UI 定时器）：Lume 不在前台或窗口最小化、且未播放 Lume 音乐时立即回收一次，并在后台期间每 60 秒再回收一次（`SetProcessWorkingSetSize` + `TrimWebViewProcessWorkingSets`）；前台使用和播放音乐时不触发。
-- 本机实测（Windows 10 22H2，i7-7500U / 8GB / HDD，最小化到后台）：工作集回收后立即约 **108MB**、20 秒后约 **237MB**；作为对照，v1.3 同口径约 **600–670MB**（后台工作集未被及时回收）。私有提交内存约 **376–421MB**，受 WebView2/卡片状态影响。
+- **开关即时生效**：开启“图标隐藏”立即隐藏桌面图标；关闭立即恢复，不再出现点击后毫无反应。
+- **详情页新增按钮**：设置页新增“立即隐藏桌面图标 / 恢复桌面图标”按钮，文案按当前状态自动切换。
+- **重启自动恢复**：Lume 启动时不再继承上次“手动隐藏”状态，自动恢复桌面图标并重置 `manuallyHidden=false`；异常退出或重启不会把桌面图标留在隐藏状态。
+- 保留原来的双击桌面空白处隐藏/显示、自动隐藏与任意输入恢复功能。
+- Win10 主机实测：真实鼠标点击开关关闭→图标可见、开启→图标立即隐藏；详情页按钮隐藏/恢复往返生效；模拟隐藏后重启 Lume 图标自动恢复、配置重置为 `false`。
 
-### 3. CPU 优化
+### 3. Windows 7 兼容修复同步
 
-- 外部音乐卡片无外部播放器活动时，SMTC 查询从每秒一次降为约每 3 秒一次；有音乐播放/暂停时仍每秒响应。
-- 灵动岛收起且仅显示日期/时钟时，不再每秒整帧重绘并上传玻璃，改为分钟/日期变化、展开、翻页动画或需要秒级刷新的紧凑组件（CPU/内存/网络/进度）时才重绘；可见卡片与动画刷新率不降。
-- 空闲 CPU 本身较低且会随 WebView2 遮挡状态波动，本机观测约 **0.5–1.2 秒/20 秒**；本版重点是减少无谓轮询、后台服务与收起态重绘，不宣称固定百分比降幅。
+- **窗口按钮方块**：Win7 缺少 `Segoe Fluent Icons` / `Segoe MDL2 Assets` 字体，相关 UI 改用内联 SVG 图标（`titlebar.js/css`、`lume-modal.js`、`app.css`、`application-settings.js/css`）。
+- **音乐页宿主**：随 Win7 包提供已修补的 `LumeMusicProviderHost.exe` 与代理 DLL（`LumeW7A.dll` / `LumeW7K.dll`），并在 `folia_music_runtime.cpp` 设置 `NODE_SKIP_PLATFORM_CHECK=1`，修复 Win7 缺少 `EventSetInformation` 等 API 导致的启动崩溃；Win7 虚拟机实测音乐页可正常打开。
+- **WinHTTP 兼容**：新增 `platform/windows/winhttp_compat.h`，Win7 上 `WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY` 回退 `DEFAULT_PROXY` 并启用 TLS 1.1/1.2；覆盖 8 个源文件共 9 处 `WinHttpOpen`（壁纸下载、音乐 HTTP 流、天气、更新传输、账号 HTTP、音乐提供方 HTTP 等）。
+- **SMTC 提示**：Win7 系统媒体控制不可用时提示改为“系统媒体控制在本系统不可用，应用内播放不受影响”。
 
-## 验证记录
+### 4. 安装包与校验
 
-- **Win10 22H2 本机**：新 `LumeShell.exe` 启动成功，`webview-startup: page-ready elapsedMs=11485`；WebView2 子进程命令行确认带有 v1.4 降耗参数；后台占用见上。
-- **Windows 7 SP1 x64（VirtualBox，WebView2 Runtime 109.0.1518.140，未安装 KB2533623）**：
-  - v1.4 Win7 LumeShell 成功启动，`LumeShell.exe` 与 WebView2 子进程均运行；
-  - 日志：`ui-verified files=716 damaged=0`、`environment-ready elapsedMs=6786`、`controller-ready elapsedMs=21871`、`navigation-complete elapsedMs=42369`、`page-ready elapsedMs=44413`——原 15 秒超时会失败，新 45 秒窗口内完成。
-- **版本边界说明**：Win7 兼容版保留 11 种界面语言（v1.2/1.1.7 分支）；v1.3 的实时语言切换与当地节日算法修复只合入 Win10/11 的 1.1.6 完整版，不在 Win7 兼容版中虚标。
-- **安装包**：Inno Setup 6.7.4 编译成功；Win10 分支静默试装 `exit=0`（`ProductName=OmniLume`、`FileVersion=1.4.0`、7185 个文件）；`FORCEOS=win7` 分支静默试装 `exit=0`（`FileVersion=1.4.0`、7156 个文件、含 Win7 `LumeShell.exe`），两分支均正常解压。
+- Inno Setup 6.7.4 重新编译 `installer/lume-multios-1.4.5.iss`，版本信息 `1.4.5.0`。
+- 静默试装：Win10 分支 `exit=0`（7185 个文件，`LumeShell.exe` 1.4.5.0）；Win7 分支 `FORCEOS=win7` `exit=0`（7160 个文件，UI 717 个文件，含 `music-runtime/LumeW7A.dll`）；两个分支卸载均 `exit=0`。
+- 验证边界：v1.4.5 增量（灵动岛/桌面图标）已在 Win10 主机用真实鼠标与 UI 校验验证；Win7 兼容修复沿用此前 Win7 SP1 x64 虚拟机验证结果，本轮 v1.4.5 对 Win7 包完成构建与安装包文件级核验，未重新进行 VM GUI 复测。
 
 ## 版本线说明
 
-- **v1.4（本版）**：整合 Win10/11 完整版（1.1.6 + v1.3 修复 + v1.4 优化）与 Win7 兼容版（1.1.7 + Win7 兼容 + v1.4 根因修复/优化）。
+- **v1.4.5（本版）**：v1.4 的补丁修订版，修复灵动岛唤起、桌面图标隐藏交互与可恢复性，纳入 Win7 窗口/音乐/WinHTTP 兼容修复。
+- **v1.4**：多系统整合版（Win10/11 完整版 1.1.6 + Win7 兼容版 1.1.7；根因加载回退、WebView2 109 兼容、45 秒首次等待与内存/CPU 优化）。
 - **v1.3**：Win10/11 多语言 Bug 修复版（1.1.6 基线，实时语言切换 + 当地节日 + 卡片排版修复）。
 - **v1.2**：Win7/Win10/Win11 多系统版（1.1.7 基线，11 种界面语言 + 汽水音乐回退）。
 - **v1.0.0**：1.1.6 Win7 兼容初始版。
