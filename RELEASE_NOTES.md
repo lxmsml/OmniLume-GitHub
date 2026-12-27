@@ -1,4 +1,4 @@
-# OmniLume v1.3 — Lume Desktop 1.1.6 原版界面修复版（多语言实时切换 + 本地节日）
+# OmniLume v1.4 — 多系统整合版（Win10/11 完整版 + Win7 兼容版；根因修复内存/CPU 优化）
 
 > **非官方项目与免责声明**
 > 本项目是基于 **Lume Desktop** 的非官方第三方衍生构建，与 Lume Desktop 原作者及官方没有任何隶属、授权或合作关系，不代表官方发布。
@@ -9,77 +9,65 @@
 ## 出处与致谢
 
 - **原版项目：Lume Desktop**（作者：HloongDev；仓库：<https://github.com/HloongDev/Lumedesktop>）
-  - 本版基线：**Lume Desktop 1.1.6**，源码提交 `a38f30bf86b495d70ab45ba488acd088090ac44e`
-  - 本版以官方 1.1.6 完整源码重新编译，恢复原版界面结构（原版启动台、原版控制中心，不添加额外系统托盘）。
+  - Win10/11 完整版基线：**Lume Desktop 1.1.6**（commit `a38f30bf86b495d70ab45ba488acd088090ac44e`），含 v1.3 多语言/节日修复。
+  - Win7 兼容版基线：**Lume Desktop 1.1.7**（tag `v1.1.7`，commit `f1711d705f760070d8e2162026c8114359aaddac`），沿用 v1.2 Win7 兼容源码树（11 种界面语言 + 汽水音乐回退）。
 - **主要参考的社区修改版：Lume Personal Preview**（作者：C666249；仓库：<https://github.com/C666249/Lume-Personal-Preview>）
-  - 本项目在 Win7 兼容移植与多插件整合方案上参考了该社区修改版；v1.3 不包含 Win7 安装包，Win7 兼容版请下载 v1.2。
-- **本项目：OmniLume v1.3**
+  - 本项目在 Win7 兼容移植与多插件整合方案上参考了该社区修改版。
+- **本项目：OmniLume v1.4**（非官方衍生构建）
 
 ## 发布附件
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
-| `OmniLume-v1.3-Windows.zip` | 161,245,703 字节（约 153.78 MiB） | `6BFB3A947365434D85C826F63070B57A1348B9FA5C66B8C75D4772E312A0F964` |
-| `OmniLume-Setup-1.3.exe` | 117,431,062 字节（约 112.00 MiB） | `4E3901E0514FDD3A993257C00C16A18600E7F077974B6B57ACA87BE37941E637` |
-| `omnilume-1.3-changed-files.zip` | 343,347 字节 | `6D35B1BAC82048CB1BB8D0F423B2A312E001E35DD3CFF65BCB7F5EB29CB9F270` |
+| `OmniLume-v1.4-Windows.zip` | 298,694,780 字节（约 284.86 MiB） | `617A4AB2DBA451C1F28BA29D00F9B760B39F7E91E8A72C9BB8DAED7F6D532918` |
+| `OmniLume-Setup-1.4.exe` | 210,601,502 字节（约 200.85 MiB） | `CB691F4A753FC872AE6BDFECA59E2C49211CE7A5C9E3723148603ACE6DA8D19D` |
+| `omnilume-1.4-changed-files.zip` | 449,833 字节 | `311710D3BF9480F2D514E34580D36268CF5CE2A55BC3E0A28C230137E6B6CA77` |
+| `omnilume-1.4-win7-changed-files.zip` | 130,296 字节 | `E22373511B0CF69CD330FA70FDE1C291772EF1C714AD690AF3E3BB40C21B9FFE` |
 
-- `OmniLume-v1.3-Windows.zip`：Windows 10 / 11 64 位绿色版，解压得到 `OmniLume-v1.3-Windows/`，内含 `OmniLume-Win10-11完整版/`（运行 `LumeShell.exe`）与 `版本说明-请先读.txt`。
-- `OmniLume-Setup-1.3.exe`：Windows 10 / 11 64 位中文安装程序，安装后包含 OmniLume 图标与版本信息；已做静默试安装验证（`exit=0`，`ProductName=OmniLume`，`FileVersion=1.3.0`，7185 个文件）。
-- `omnilume-1.3-changed-files.zip`：相对官方 1.1.6 基线（仓库 `src/`）的 54 个修改/新增源码文件，解压后 `native-rebuild/` 覆盖到 1.1.6 源码根目录即可重建 v1.3。
+- `OmniLume-v1.4-Windows.zip`：绿色整合包，解压后含 `OmniLume-Win10-11完整版/`、`OmniLume-Win7兼容版/` 与 `版本说明-请先读.txt`。
+- `OmniLume-Setup-1.4.exe`：Inno Setup 多系统自动识别安装包（中文）。Windows 7 安装兼容版，Windows 10/11 安装完整版；两步安装须知按所检测系统显示可用/不可用功能。
+- `omnilume-1.4-changed-files.zip`：相对官方 1.1.6 基线的 66 个源码修改/新增文件，解压后 `native-rebuild/` 覆盖到 1.1.6 源码根目录可重建 Win10/11 版。
+- `omnilume-1.4-win7-changed-files.zip`：相对 v1.2 Win7（1.1.7）源码树的 13 个修改文件，覆盖后可重建 Win7 兼容版。
+- `SHA256SUMS.txt`：上述 4 个附件校验值。
 
-## v1.3 主要修复
+## v1.4 主要改动
 
-### 1. 桌面卡片语言实时切换（无需重启）
+### 1. Windows 7 兼容根因修复（公开源码与 Win7 包同时生效）
 
-- 新增 `WidgetText::LanguageRevision()`：仅当语言实际改变时递增；设置页保存语言后广播窗口消息 `Lume.WidgetLanguageChanged`。
-- 所有原生卡片窗口接入广播并即时重绘/刷新：
-  - **日历**：关闭月份选择器与提示框、重新计算周首日、刷新当地节日标记与农历/日期；
-  - **时钟**：重算本地化日期与星期（日语 `12月27日 日曜日`、韩语 `12월 27일 일요일`、繁體 `週日`）；
-  - **天气**：刷新当前天气、地点、逐小时时间标签与悬停提示；
-  - **黄历**：检测语言版本变化立即重建文本，非中文显示本地日期、星期、是否公休与下一节假日；
-  - **倒数日 / 番茄钟 / 性能 / 音频频谱 / 今日待办 / 图标收纳 / 音乐卡片**：标题、按钮、空状态文案与提示文本全部随语言刷新；
-  - **灵动岛 / 导航“桌面组件”组件目录**：组件名称、介绍与展开收缩样式即时切换。
+- 新增 `platform/windows/library_loader_compat.h` 的 `LoadLibraryCompatW`：仅当 Win7 SP1 未安装 KB2533623、`LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_*)` 返回 `ERROR_INVALID_PARAMETER (0x80070057)` 时，回退到 `LOAD_WITH_ALTERED_SEARCH_PATH`（绝对路径）或 `LoadLibraryW`（系统 DLL 名）；其他错误与受支持系统保持原加载路径。
+- 替换全部生产代码加载点（11 个源文件）：WebView2Loader、笔记窗口、天气 ICU、更新通知/DPI、Media Foundation、最小化动画 Host/Hook、LumeGlass 材质、诊断报告、后台音乐、运行库自检、最小化辅助。
+- WebView2 首次启动等待 **15 秒 → 45 秒**，适配未打补丁或机械硬盘的慢速首次初始化。
+- 通过 `CoreWebView2EnvironmentOptions` 显式声明 `TargetCompatibleBrowserVersion=109.0.1518.0`，兼容 Win7 最后可用的 WebView2 Runtime 109。
+- 同一修复已合入 Win10/11 1.1.6 分支和 Win7 1.1.7 兼容分支，不只是本地测试机补丁。
 
-### 2. 11 种语言统一（修复中英日混杂）
+### 2. 内存（RAM）优化
 
-支持：简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Português、Русский、Italiano。
+- WebView2 传入后台降耗参数：`--disable-background-networking --disable-component-update --disable-sync --disable-default-apps --disable-extensions --disable-breakpad --disable-domain-reliability --disable-client-side-phishing-detection --metrics-recording-only --no-first-run --renderer-process-limit=1 --js-flags=--max-old-space-size=96` 及未使用的翻译/媒体路由/推荐/自动填充等功能关闭；**不禁用 `CalculateNativeWinOcclusion`**，保留窗口遮挡节流。
+- 新增 `IdleMemoryTrimTick`：当 Lume 不在前台且未播放 Lume 音乐时，每 60 秒回收一次 LumeShell 与 WebView2 子进程的空闲工作集（`SetProcessWorkingSetSize` + `TrimWebViewProcessWorkingSets`）；前台使用和播放音乐时不触发。
+- 本机实测（Windows 10 22H2，i7-7500U / 8GB / HDD，最小化到后台 20 秒空闲）：组合工作集约 **219MB**（v1.3 对照约 **363MB**）。
 
-- 组件目录（`ui/catalog.js` + `ui/i18n-packs.js`）新增 40 个模块与全部组件的标题/介绍翻译；
-- 灵动岛展开/收缩组件、样式与表头新增 59 个词条翻译；
-- 修复音乐卡片中文空状态标题（暂无播放/音乐信息暂不可用/未知歌曲）在非中文语言下的残留；
-- 修复倒数日预设标题（元旦、春节、劳动节、端午节、中秋节、国庆节、圣诞节等）在非中文下的残留；
-- 修复今日待办错误提示、收纳默认名称等原生硬编码中文；
-- 繁體中文统一将星期“周”转换为“週”。
+### 3. CPU 优化
 
-### 3. 日历与当地节假日适配
-
-新增 header-only 本地节日库 `platform/windows/calendar/locale_holidays.h`：
-
-- **日本**：元日、成人の日、建国記念の日、天皇誕生日、春分の日/秋分の日（公式算法）、昭和の日、憲法記念日、みどりの日、こどもの日、海の日、山の日、敬老の日、スポーツの日、文化の日、勤労感謝の日，并自动计算振替休日与国民の休日；
-- **韩国**：설날（农历正月初一 ±1 日）、부처님 오신 날（四月初八）、추석（八月十五 ±1 日）及公历公休日；
-- **英语（en-US）**：美国联邦节假日，含 MLK Day、Presidents' Day、Memorial Day、Juneteenth、Labor Day、Columbus Day、Thanksgiving 及周末观测日规则；
-- **德国 / 法国 / 意大利 / 西班牙 / 葡萄牙 / 俄罗斯**：主要全国公休日；复活节相关的耶稣受难日、复活节星期一、耶稣升天节、圣灵降临节星期一、圣体节等用算法计算；
-- **中国大陆**：保留农历节日、二十四节气与法定节假日“休/班”角标；
-- **台灣地区**：元旦、和平紀念日、兒童節、國慶日 + 农历传统节日；
-- 日历卡片日期标记（`CalendarCellMark` / `IslandDateMark`）、倒数日历主题、日期提示框（`calendar_day_tooltip.h`）与黄历卡片（`almanac_view.cpp`）全部接入当地节日库；非中文语言不再显示中国农历节日。
-
-### 4. 卡片排版、语法与截断修复
-
-- 倒数日：非中文语言不再在长日期后重复追加星期（修复德语 `Samstag, 6. Februar 2027 Samstag`）；修正 `days left / days ago` 的德/法/西/葡/俄/意语法；
-- 黄历：非中文窄面板对活动文案按宽度自动缩小字号，`Neujahr · in 5 Tagen`、`New Year's Day · 5d`、`Jour de l'An · dans 5 j`、`Новый год · через 5 дн.`、`Año Nuevo · en 5 días`、`Capodanno · tra 5 giorni` 等完整显示不截断；
-- 音乐卡片：空状态标题、按钮悬停提示、播放进度提示接入本地化并随语言刷新；
-- 繁體中文：修复黄历、时钟与倒数日中的“周日/周六”简繁混用；
-- 德语/法语/日语/韩语/俄语等时钟日期格式统一为当地习惯。
+- 外部音乐卡片无外部播放器活动时，SMTC 查询从每秒一次降为约每 3 秒一次；有音乐播放/暂停时仍每秒响应。
+- 保留灵动岛、性能/频谱卡片按可见性启停采样与低帧率逻辑；不降低前台卡片刷新率与动画优先级。
+- 本机实测 20 秒 CPU 时间约 **0.73 秒**（v1.3 对照约 **1.47 秒**）。
 
 ## 验证记录
 
-- **单元测试**：`holiday_test` 全部通过，`failures=0`（日本 2026 全部法定节假日/振替休日/国民休日、德法意复活节相关节日、美国 2026 联邦假日、韩国/俄罗斯/台湾地区节日、`NextLocaleHoliday`、天气本地化、繁體“週日”、`LanguageRevision` 行为）。
-- **组件目录测试**：Node 扫描 `catalog.js` 模块与组件条目，40 个目录键全部有翻译。
-- **截图矩阵**：`zh-CN / zh-TW / en / ja / ko / de / fr / es / pt / ru / it` 共 11 种语言 × 每种 13 个可见卡片窗口（日历、时钟、天气、黄历、倒数日、音乐、今日待办、番茄钟、性能、收纳×2、频谱×2）逐语言核对；日语、德语、法语、西班牙语、葡萄牙语、俄语、意大利语、韩语、繁体中文、英语卡片文字与当地节日均一致，无中英日混杂与文字截断。
-- **安装包**：Inno Setup 6 编译成功；静默试安装 `exit=0`，`LumeShell.exe` 版本信息 `OmniLume / 1.3.0`，安装文件 7185 个。
+- **Win10 22H2 本机**：新 `LumeShell.exe` 启动成功，`webview-startup: page-ready elapsedMs=11485`；WebView2 子进程命令行确认带有 v1.4 降耗参数；后台占用见上。
+- **Windows 7 SP1 x64（VirtualBox，WebView2 Runtime 109.0.1518.140，未安装 KB2533623）**：
+  - v1.4 Win7 LumeShell 成功启动，`LumeShell.exe` 与 WebView2 子进程均运行；
+  - 日志：`ui-verified files=716 damaged=0`、`environment-ready elapsedMs=6786`、`controller-ready elapsedMs=21871`、`navigation-complete elapsedMs=42369`、`page-ready elapsedMs=44413`——原 15 秒超时会失败，新 45 秒窗口内完成。
+- **版本边界说明**：Win7 兼容版保留 11 种界面语言（v1.2/1.1.7 分支）；v1.3 的实时语言切换与当地节日算法修复只合入 Win10/11 的 1.1.6 完整版，不在 Win7 兼容版中虚标。
+- **安装包**：Inno Setup 6.7.4 编译成功；Win10 分支静默试装 `exit=0`（`ProductName=OmniLume`、`FileVersion=1.4.0`、7185 个文件）；`FORCEOS=win7` 分支静默试装 `exit=0`（`FileVersion=1.4.0`、7156 个文件、含 Win7 `LumeShell.exe`），两分支均正常解压。
 
 ## 版本线说明
 
-- **v1.3（本版）**：官方 Lume Desktop 1.1.6 原版界面基线 + 多语言实时切换 + 当地节日 + 卡片修复；Windows 10 / 11 64 位。
-- **v1.2（历史 Release 仍可下载）**：官方 Lume Desktop 1.1.7 基线 + 11 种界面语言（需重启生效）+ 汽水音乐音源修复 + Win7/Win10/Win11 多系统版。需要 Windows 7 支持请下载 v1.2。
-- **v1.0.0**：Lume Desktop 1.1.6 Win7 兼容改造初版。
+- **v1.4（本版）**：整合 Win10/11 完整版（1.1.6 + v1.3 修复 + v1.4 优化）与 Win7 兼容版（1.1.7 + Win7 兼容 + v1.4 根因修复/优化）。
+- **v1.3**：Win10/11 多语言 Bug 修复版（1.1.6 基线，实时语言切换 + 当地节日 + 卡片排版修复）。
+- **v1.2**：Win7/Win10/Win11 多系统版（1.1.7 基线，11 种界面语言 + 汽水音乐回退）。
+- **v1.0.0**：1.1.6 Win7 兼容初始版。
+
+## 许可证与免责声明
+
+本项目按 GNU AGPL-3.0 发布，完整许可见 `LICENSE` 与发布包内 `licenses/`。不提供任何破解、绕过付费或绕过版权保护的功能；在线音乐等第三方服务的账号、内容与可用性由各平台决定；本软件按“现状”提供，不提供任何明示或默示担保，使用产生的直接或间接损失由使用者自行承担。若原版作者认为本项目名称、说明或分发方式不妥，请通过仓库 Issue 联系，我们会及时调整或停止分发。
