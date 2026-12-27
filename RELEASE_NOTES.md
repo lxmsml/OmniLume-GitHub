@@ -19,15 +19,15 @@
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
-| `OmniLume-v1.4-Windows.zip` | 298,694,780 字节（约 284.86 MiB） | `617A4AB2DBA451C1F28BA29D00F9B760B39F7E91E8A72C9BB8DAED7F6D532918` |
-| `OmniLume-Setup-1.4.exe` | 210,601,502 字节（约 200.85 MiB） | `CB691F4A753FC872AE6BDFECA59E2C49211CE7A5C9E3723148603ACE6DA8D19D` |
-| `omnilume-1.4-changed-files.zip` | 449,833 字节 | `311710D3BF9480F2D514E34580D36268CF5CE2A55BC3E0A28C230137E6B6CA77` |
-| `omnilume-1.4-win7-changed-files.zip` | 130,296 字节 | `E22373511B0CF69CD330FA70FDE1C291772EF1C714AD690AF3E3BB40C21B9FFE` |
+| `OmniLume-v1.4-Windows.zip` | 298,695,090 字节（约 284.86 MiB） | `1AB0C2A630F9E3013F51716323CF4E248AFB6FAB5B2336C49B5F1580ACAE150C` |
+| `OmniLume-Setup-1.4.exe` | 210,592,486 字节（约 200.84 MiB） | `B97C431EE0C3309BC92BD06B5D9C4AFFAACD6B0CF3B6488CADF2E0FA63AB5E69` |
+| `omnilume-1.4-changed-files.zip` | 507,477 字节 | `6AE3B68898A1669DC0C2288FF5905D7AC62137628D5824197BFB69B08029557E` |
+| `omnilume-1.4-win7-changed-files.zip` | 187,719 字节 | `0D61F83E5E561B90F045D8EF78298066A885AD99A20404ED97C055CD9BE333C4` |
 
 - `OmniLume-v1.4-Windows.zip`：绿色整合包，解压后含 `OmniLume-Win10-11完整版/`、`OmniLume-Win7兼容版/` 与 `版本说明-请先读.txt`。
 - `OmniLume-Setup-1.4.exe`：Inno Setup 多系统自动识别安装包（中文）。Windows 7 安装兼容版，Windows 10/11 安装完整版；两步安装须知按所检测系统显示可用/不可用功能。
-- `omnilume-1.4-changed-files.zip`：相对官方 1.1.6 基线的 66 个源码修改/新增文件，解压后 `native-rebuild/` 覆盖到 1.1.6 源码根目录可重建 Win10/11 版。
-- `omnilume-1.4-win7-changed-files.zip`：相对 v1.2 Win7（1.1.7）源码树的 13 个修改文件，覆盖后可重建 Win7 兼容版。
+- `omnilume-1.4-changed-files.zip`：相对官方 1.1.6 基线的 67 个源码修改/新增文件，解压后 `native-rebuild/` 覆盖到 1.1.6 源码根目录可重建 Win10/11 版。
+- `omnilume-1.4-win7-changed-files.zip`：相对 v1.2 Win7（1.1.7）源码树的 14 个修改文件，覆盖后可重建 Win7 兼容版。
 - `SHA256SUMS.txt`：上述 4 个附件校验值。
 
 ## v1.4 主要改动
@@ -43,14 +43,14 @@
 ### 2. 内存（RAM）优化
 
 - WebView2 传入后台降耗参数：`--disable-background-networking --disable-component-update --disable-sync --disable-default-apps --disable-extensions --disable-breakpad --disable-domain-reliability --disable-client-side-phishing-detection --metrics-recording-only --no-first-run --renderer-process-limit=1 --js-flags=--max-old-space-size=96` 及未使用的翻译/媒体路由/推荐/自动填充等功能关闭；**不禁用 `CalculateNativeWinOcclusion`**，保留窗口遮挡节流。
-- 新增 `IdleMemoryTrimTick`：当 Lume 不在前台且未播放 Lume 音乐时，每 60 秒回收一次 LumeShell 与 WebView2 子进程的空闲工作集（`SetProcessWorkingSetSize` + `TrimWebViewProcessWorkingSets`）；前台使用和播放音乐时不触发。
-- 本机实测（Windows 10 22H2，i7-7500U / 8GB / HDD，最小化到后台 20 秒空闲）：组合工作集约 **219MB**（v1.3 对照约 **363MB**）。
+- 新增后台空闲工作集回收（`MaybeTrimIdleMemory`，复用现有 1 秒 UI 定时器）：Lume 不在前台或窗口最小化、且未播放 Lume 音乐时立即回收一次，并在后台期间每 60 秒再回收一次（`SetProcessWorkingSetSize` + `TrimWebViewProcessWorkingSets`）；前台使用和播放音乐时不触发。
+- 本机实测（Windows 10 22H2，i7-7500U / 8GB / HDD，最小化到后台）：工作集回收后立即约 **108MB**、20 秒后约 **237MB**；作为对照，v1.3 同口径约 **600–670MB**（后台工作集未被及时回收）。私有提交内存约 **376–421MB**，受 WebView2/卡片状态影响。
 
 ### 3. CPU 优化
 
 - 外部音乐卡片无外部播放器活动时，SMTC 查询从每秒一次降为约每 3 秒一次；有音乐播放/暂停时仍每秒响应。
-- 保留灵动岛、性能/频谱卡片按可见性启停采样与低帧率逻辑；不降低前台卡片刷新率与动画优先级。
-- 本机实测 20 秒 CPU 时间约 **0.73 秒**（v1.3 对照约 **1.47 秒**）。
+- 灵动岛收起且仅显示日期/时钟时，不再每秒整帧重绘并上传玻璃，改为分钟/日期变化、展开、翻页动画或需要秒级刷新的紧凑组件（CPU/内存/网络/进度）时才重绘；可见卡片与动画刷新率不降。
+- 空闲 CPU 本身较低且会随 WebView2 遮挡状态波动，本机观测约 **0.5–1.2 秒/20 秒**；本版重点是减少无谓轮询、后台服务与收起态重绘，不宣称固定百分比降幅。
 
 ## 验证记录
 

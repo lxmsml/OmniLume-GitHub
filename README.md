@@ -39,16 +39,16 @@
 
 - WebView2 通过 `CoreWebView2EnvironmentOptions` 传入后台降耗参数：关闭后台网络、组件更新、同步、默认应用、扩展、Breakpad、域可靠性、客户端钓鱼检测及不使用的翻译/媒体路由/推荐/自动填充服务等；`renderer-process-limit=1`；V8 堆上限 96MB。
 - **未禁用 `CalculateNativeWinOcclusion`**，保留 WebView2 窗口遮挡节流。
-- 新增后台空闲工作集回收：Lume 不在前台且未播放 Lume 音乐时，每 60 秒回收一次 LumeShell 与 WebView2 子进程的空闲工作集；前台交互与播放音乐时不触发。
+- 新增后台空闲工作集回收：Lume 不在前台或窗口最小化、且未播放 Lume 音乐时立即回收一次 LumeShell 与 WebView2 子进程工作集，并在后台期间每 60 秒再回收一次；前台交互与播放音乐时不触发。
 
 ### 3. CPU 优化
 
 - 外部音乐卡片在无外部播放器活动时，由每秒轮询降为约每 3 秒一次；有播放/暂停时保持每秒响应。
-- 保留灵动岛、性能/频谱卡片按可见性采样的逻辑，不降低可见卡片刷新率、动画与交互优先级。
+- 灵动岛收起且仅显示日期/时钟时不再每秒整帧重绘并上传玻璃，改为分钟/日期变化、展开、翻页动画或需要秒级刷新的紧凑组件时重绘；保留性能/频谱卡片按可见性采样，不降低可见卡片刷新率与动画优先级。
 
 ### 4. 实测参考
 
-- Windows 10 22H2，i7-7500U / 8GB / HDD，最小化到后台 20 秒空闲：组合工作集约 **219MB**（v1.3 对照约 363MB）；20 秒 CPU 时间约 **0.73 秒**（v1.3 对照约 1.47 秒）。
+- Windows 10 22H2，i7-7500U / 8GB / HDD，最小化到后台：回收后工作集立即约 **108MB**、20 秒后约 **237MB**（v1.3 同口径约 600–670MB）；私有提交内存约 376–421MB。空闲 CPU 本身较低且随 WebView2 遮挡状态波动，观测约 **0.5–1.2 秒/20 秒**，不宣称固定百分比降幅。
 - Windows 7 SP1 x64（VirtualBox，WebView2 109.0.1518.140，未安装 KB2533623）：v1.4 Win7 LumeShell 成功启动，日志显示 `ui-verified files=716 damaged=0`、`environment-ready 6.8s`、`controller-ready 21.9s`、`navigation-complete 42.4s`、`page-ready 44.4s`（新 45 秒超时内成功）。
 - 不同卡片开启状态、音乐播放、动态壁纸和页面打开状态会影响实际占用。
 
@@ -58,8 +58,8 @@
 |---|---|
 | `OmniLume-v1.4-Windows.zip` | 绿色整合包：`OmniLume-Win10-11完整版/` 与 `OmniLume-Win7兼容版/`，附 `版本说明-请先读.txt` |
 | `OmniLume-Setup-1.4.exe` | 多系统自动识别安装包（中文，Inno Setup）：Win7 安装兼容版；Win10/11 安装完整版；安装前按系统显示可用/不可用功能须知 |
-| `omnilume-1.4-changed-files.zip` | 相对官方 1.1.6 基线的 66 个源码修改/新增文件 |
-| `omnilume-1.4-win7-changed-files.zip` | 相对 v1.2 Win7 源码树的 13 个 v1.4 修改文件 |
+| `omnilume-1.4-changed-files.zip` | 相对官方 1.1.6 基线的 67 个源码修改/新增文件 |
+| `omnilume-1.4-win7-changed-files.zip` | 相对 v1.2 Win7 源码树的 14 个 v1.4 修改文件 |
 | `SHA256SUMS.txt` | 上述文件 SHA-256 校验值 |
 
 详见 [`RELEASE_NOTES.md`](RELEASE_NOTES.md) 与 [`docs/v1.4发布说明.md`](docs/v1.4发布说明.md)。
@@ -76,8 +76,8 @@
 | 路径 | 说明 |
 |---|---|
 | `src/` | 历史快照：Lume Desktop 1.1.6 官方源码（Win10/11 分支基线） |
-| `patches/omnilume-1.4-changed-files.zip` | v1.4 相对 1.1.6 基线的 66 个源码修改/新增文件 |
-| `patches/omnilume-1.4-win7-changed-files.zip` | v1.4 相对 v1.2 Win7（1.1.7）源码树的 13 个修改文件 |
+| `patches/omnilume-1.4-changed-files.zip` | v1.4 相对 1.1.6 基线的 67 个源码修改/新增文件 |
+| `patches/omnilume-1.4-win7-changed-files.zip` | v1.4 相对 v1.2 Win7（1.1.7）源码树的 14 个修改文件 |
 | `patches/omnilume-1.3-changed-files.zip` | v1.3 相对 1.1.6 基线的 54 个修改文件（历史保留） |
 | `patches/omnilume-1.1.7-win7-music.patch` | v1.1/v1.2 的 1.1.7 音乐回补 + Win7 兼容补丁 |
 | `patches/omnilume-1.2-changed-files.zip` | v1.2 相对 v1.1 的修改文件 |

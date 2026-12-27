@@ -4,11 +4,11 @@
 1) Windows 10/11 完整版基线：Lume Desktop 1.1.6
    源码提交：a38f30bf86b495d70ab45ba488acd088090ac44e
    以仓库 src/ 中的官方 1.1.6 源码快照为基线；v1.4 在其上累积 v1.3 的全部修改并新增 v1.4 根因修复与性能优化。
-   全部源码修改/新增：patches/omnilume-1.4-changed-files.zip（66 个文件，解压后 native-rebuild/ 覆盖到 1.1.6 源码根目录）
+   全部源码修改/新增：patches/omnilume-1.4-changed-files.zip（67 个文件，解压后 native-rebuild/ 覆盖到 1.1.6 源码根目录）
 
 2) Windows 7 兼容版基线：Lume Desktop 1.1.7（tag v1.1.7，commit f1711d705f760070d8e2162026c8114359aaddac）
    以 v1.2 的 1.1.7 Win7 兼容源码树为基线（包含 11 种界面语言、Win7 兼容层、汽水音乐公开分享页音源回退）；
-   v1.4 在该树上的增量修改：patches/omnilume-1.4-win7-changed-files.zip（13 个文件，解压后 native-rebuild/ 覆盖到 v1.2 Win7 源码根目录）
+   v1.4 在该树上的增量修改：patches/omnilume-1.4-win7-changed-files.zip（14 个文件，解压后 native-rebuild/ 覆盖到 v1.2 Win7 源码根目录）
 
 v1.4 相对 v1.3 的关键修改（Win10/11 1.1.6 分支，亦同步到 Win7 1.1.7 分支）：
 - 新增 platform/windows/library_loader_compat.h：LoadLibraryCompatW 在 Win7 SP1 未安装 KB2533623、
@@ -21,13 +21,15 @@ v1.4 相对 v1.3 的关键修改（Win10/11 1.1.6 分支，亦同步到 Win7 1.1
   （未禁用 CalculateNativeWinOcclusion，保留 WebView2 的窗口遮挡节流。）
 - apps/shell/desktop_application.cpp：
   * 外部音乐无活动时轮询降为约每 3 秒一次，有活动仍每秒响应；
-  * 新增 IdleMemoryTrimTick：当 Lume 不在前台且未播放音乐时，每 60 秒回收一次空闲工作集
-    （SetProcessWorkingSetSize + TrimWebViewProcessWorkingSets），不影响前台卡片与动画。
+  * 新增 MaybeTrimIdleMemory（复用 1 秒 UI 定时器）：Lume 不在前台或最小化且未播放音乐时立即回收一次，
+    后台期间每 60 秒再回收一次（SetProcessWorkingSetSize + TrimWebViewProcessWorkingSets），不影响前台卡片与动画；
+  * 灵动岛收起且只显示日期/时钟时不再每秒整帧重绘，改为分钟/日期变化、展开、翻页动画或秒级紧凑组件时重绘。
+    （platform/windows/dynamic_island/island_window.cpp：CompactNeedsSecond + TickTimer 条件重绘）
 
 v1.4 构建环境：
 - MSVC 2022 Build Tools + Windows SDK 10.0.26100 + CMake + Ninja
 - Win10/11：cmake --build E:\LumeWin11\build\win10-116 --target LumeShell --parallel 3
-  （源：E:\LumeWin11\source-1.1.6\native-rebuild；品牌化前 LumeShell.exe 10,695,680 字节）
+  （源：E:\LumeWin11\source-1.1.6\native-rebuild；品牌化前 LumeShell.exe 10,544,128 字节）
 - Win7 兼容：cmake --build E:\LumeWin11\build\win7 --target LumeShell --parallel 3
   （源：E:\LumeWin11\source-1.1.7-win7\native-rebuild；品牌化前 LumeShell.exe 10,895,872 字节）
 - 品牌化：installer/apply-branding.ps1 -Directory <两套运行目录> -Version 1.4，写入 OmniLume 图标与版本信息 1.4.0。
@@ -35,7 +37,8 @@ v1.4 构建环境：
 
 v1.4 验证记录摘要：
 - Win10 22H2 本机（i7-7500U / 8GB / HDD）：部署 v1.4 后本机启动成功，页面初始化 page-ready 11.5s；
-  最小化到后台 20 秒空闲：组合工作集约 219MB（v1.3 对照约 363MB），20 秒 CPU 时间约 0.73s（v1.3 对照约 1.47s）；
+  最小化到后台：回收后工作集立即约 108MB、20 秒后约 237MB（v1.3 同口径约 600–670MB），私有提交约 376–421MB；
+  空闲 CPU 观测约 0.5–1.2s/20s（随 WebView2 遮挡状态波动）；
   WebView2 子进程命令行确认已带降耗参数。
 - Win7 SP1 x64 VirtualBox 虚拟机（WebView2 109.0.1518.140，未安装 KB2533623）：
   v1.4 Win7 LumeShell 成功启动；日志：ui-verified files=716 damaged=0、environment-ready 6.8s、
