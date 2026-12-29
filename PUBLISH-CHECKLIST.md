@@ -15,7 +15,7 @@
 
 ## 发布操作
 
-1. 提交并推送本仓库 `main` 到 `https://github.com/lxmsml/OmniLume-GitHub`，将仓库设为公开。
+1. 提交并推送本仓库 `main` 到 `https://github.com/lxmsml/OmniLume`，将仓库设为公开。
 2. 创建标签 `v1.0.0` 和 Release，标题为 `OmniLume v1.0.0`。
 3. 上传 `release-assets/v1.0.0/OmniLume-Setup.exe`、`OmniLume-Win7-Setup.exe` 与 `SHA256SUMS.txt`。
 4. Release 正文使用 `RELEASE_NOTES.md`。
