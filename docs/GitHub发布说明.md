@@ -28,7 +28,7 @@
 
 ## 发布步骤
 
-1. 提交并推送 `main` 到 `https://github.com/lxmsml/OmniLume-GitHub`。
+1. 提交并推送 `main` 到 `https://github.com/lxmsml/OmniLume`。
 2. 将仓库设置为公开（Release 附件为公开可见）。
 3. 以 tag `v1.0.0` 创建 Release，标题 `OmniLume v1.0.0`，正文使用 `RELEASE_NOTES.md`。
 4. 上传 `release-assets/v1.0.0/` 下的两个安装包与 `SHA256SUMS.txt`。
